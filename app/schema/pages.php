@@ -556,11 +556,13 @@ $schema['about'] = [
         'story' => [
             'tab'         => 'Who We Are',
             'label'       => 'Our Story – Who We Are',
-            'description' => 'Text with a list of beliefs on the left, a large rounded image on the right.',
+            'description' => 'Text, key figures and a list of beliefs on the left, a large rounded image on the right.',
             'fields'      => [
                 'tagline'         => ['type' => 'text', 'label' => 'Tagline', 'help' => 'e.g. Our Story'],
                 'heading'         => ['type' => 'multiline', 'label' => 'Heading'],
-                'body'            => ['type' => 'textarea', 'label' => 'Text', 'help' => 'Leave a blank line between paragraphs.'],
+                'subheading'      => ['type' => 'text', 'label' => 'Subheading', 'help' => 'Short line under the heading, e.g. Global Expertise. Local Understanding. Inspired Environments.'],
+                'body'            => ['type' => 'textarea', 'label' => 'Text', 'help' => 'Leave a blank line between paragraphs. The first paragraph is shown a little larger as an introduction.'],
+                'stats'           => ['type' => 'textarea', 'label' => 'Key figures (optional)', 'help' => "One per line:  number | label   e.g.  750+ | Steelcase dealers worldwide   (up to 4). Leave empty to hide."],
                 'beliefs_heading' => ['type' => 'text', 'label' => 'List heading', 'help' => 'e.g. Our beliefs'],
                 'image'           => ['type' => 'image', 'label' => 'Image', 'crop' => ['w' => 1200, 'h' => 1220]],
                 'image_alt'       => ['type' => 'text', 'label' => 'Image description (alt text)'],

@@ -198,8 +198,14 @@ return [
             'data' => [
                 'tagline'         => 'Our Story',
                 'heading'         => 'Who We Are',
-                'body'            => "Arki began with a simple belief: that the right environment changes how people feel, focus and work together. From our showrooms in Sydney and Brisbane, we partner with organisations and schools across Australia to plan, furnish and finish spaces that work as hard as the people in them."
-                                   . "\n\nAs one of a select global network of Steelcase dealers, we connect our clients to decades of international research - and deliver it with the care and accountability of a local team.",
+                'subheading'      => 'Global Expertise. Local Understanding. Inspired Environments.',
+                'body'            => "At ARKI Environments, we create spaces that transform the way people work, learn, and connect. As a trusted Steelcase dealer in Australia, we bring world-leading furniture, innovative design, and human-centred solutions to workplace, education, and healthcare environments."
+                                   . "\n\nBacked by Steelcase’s global network of more than 750 dealers and over a century of research and innovation, we combine international expertise with a deep understanding of the Australian market. Our team brings direct experience from Steelcase operations across Australia, Europe, and Asia, offering a unique global perspective to every project."
+                                   . "\n\nWith more than 60 years of combined industry experience, we bring together creativity, technical expertise, and practical knowledge to deliver environments that enhance performance, wellbeing, collaboration, and sustainability."
+                                   . "\n\nBeyond Steelcase, we collaborate with a carefully curated network of local and international manufacturers, giving our clients access to a comprehensive portfolio of furniture, workplace technology, and interior solutions tailored to their individual needs."
+                                   . "\n\nFrom strategic planning and consultancy to product selection, delivery, and installation, we work closely with our clients at every stage of their journey."
+                                   . "\n\nWe believe great environments do more than look exceptional. They inspire people, empower organisations, and create lasting value for the future.",
+                'stats'           => "750+ | Steelcase dealers worldwide\n100+ | Years of research and innovation\n60+ | Years of combined industry experience",
                 'beliefs_heading' => 'Our beliefs',
                 'image'           => 'uploads/demo/gal-1.jpg',
                 'image_alt'       => 'Living room with a grey sofa and rattan pendant lights',
