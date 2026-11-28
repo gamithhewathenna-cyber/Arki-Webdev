@@ -84,6 +84,8 @@ $schema = [
                                 ['Wide – bottom middle', 1800, 860],
                             ]]],
                         'alt'   => ['type' => 'text', 'label' => 'Image description (alt text)'],
+                        'title' => ['type' => 'text', 'label' => 'Hover title', 'help' => 'Shown when the mouse is over the image (the image darkens a little), e.g. Collaborative Workspaces. Leave empty for no text.'],
+                        'text'  => ['type' => 'text', 'label' => 'Hover text', 'help' => 'Short line under the title, e.g. Spaces that bring teams together.'],
                         'url'   => $link,
                     ],
                 ],

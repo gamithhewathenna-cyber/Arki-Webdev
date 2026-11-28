@@ -63,6 +63,29 @@
         update();
     });
 
+    /* Homepage gallery – the image drifts gently with the mouse (feels "live") ---- */
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('[data-gallery-live]').forEach(function (item) {
+            var frame = 0;
+            item.addEventListener('mousemove', function (e) {
+                if (frame) return;
+                frame = window.requestAnimationFrame(function () {
+                    frame = 0;
+                    var r = item.getBoundingClientRect();
+                    var x = (e.clientX - r.left) / r.width - 0.5;   // -0.5 … 0.5
+                    var y = (e.clientY - r.top) / r.height - 0.5;
+                    item.style.setProperty('--px', (x * -3).toFixed(2) + '%');
+                    item.style.setProperty('--py', (y * -3).toFixed(2) + '%');
+                });
+            });
+            item.addEventListener('mouseleave', function () {
+                item.style.setProperty('--px', '0%');
+                item.style.setProperty('--py', '0%');
+            });
+        });
+    }
+
     /* Top notification bar – messages slide slowly across in an endless loop ---- */
     document.querySelectorAll('[data-topbar]').forEach(function (bar) {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // stays still, scrollable
