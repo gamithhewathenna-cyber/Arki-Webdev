@@ -216,16 +216,42 @@
      *  Product page
      * ================================================================= */
     var mainBox = document.querySelector('[data-gallery-main]');
+    var galleryCalm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var setMain = function (src, webp, alt) {
         if (!mainBox || !src) return;
         var img = mainBox.querySelector('img');
         if (!img) return;
-        var source = mainBox.querySelector('source');
+        if (img.getAttribute('src') === src) return; // already showing this image
+        var media = img.closest('picture') || img;
+        // Smooth switch: a copy of the current picture stays on top while the new one loads,
+        // then fades away as the new image settles in with a gentle zoom.
+        var ghost = null;
+        if (!galleryCalm) {
+            mainBox.querySelectorAll('.product-gallery__ghost').forEach(function (g) { g.remove(); });
+            ghost = media.cloneNode(true);
+            ghost.classList.add('product-gallery__ghost');
+            ghost.setAttribute('aria-hidden', 'true');
+            mainBox.appendChild(ghost);
+        }
+        var source = mainBox.querySelector('picture:not(.product-gallery__ghost) source');
         if (source) { if (webp) source.srcset = webp; else source.remove(); }
         img.removeAttribute('width');
         img.removeAttribute('height');
         img.src = src;
         if (alt !== undefined) img.alt = alt;
+        if (!ghost) return;
+        var done = false;
+        var reveal = function () {
+            if (done) return;
+            done = true;
+            mainBox.classList.remove('is-switching');
+            void mainBox.offsetWidth; // restart the animation on quick repeated clicks
+            mainBox.classList.add('is-switching');
+            ghost.classList.add('is-leaving');
+            setTimeout(function () { ghost.remove(); }, 650);
+        };
+        if (img.decode) img.decode().then(reveal, reveal); else img.addEventListener('load', reveal, { once: true });
+        setTimeout(reveal, 500); // never wait longer than this (slow connection / odd browsers)
     };
     var thumbs = document.querySelectorAll('.product-gallery__thumb');
     thumbs.forEach(function (t) {
