@@ -1302,10 +1302,10 @@ html { scroll-padding-top: calc(var(--stuck-h, 0px) + 16px); }
 
 /* How We Work – dark image on the left ~80%, white step cards on the right */
 .section-process { position: relative; isolation: isolate; padding-block: clamp(48px, 5vw, 120px); }
-.process__bg { position: absolute; top: 0; bottom: 0; left: 0; width: 80%; z-index: -1; overflow: hidden; background: #1b1b1b; }
+.process__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #1b1b1b; }   /* full width */
 .process__bg picture, .process__bg img { width: 100%; height: 100%; }
 .process__bg img { object-fit: cover; }
-.process__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.55) 60%, rgba(0,0,0,.4) 100%); }
+.process__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.74) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.35) 100%); }
 .process { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 100px); align-items: center; }
 .process__intro { color: #fff; max-width: 440px; }
 .process__tagline { margin: 0 0 .4rem; font-size: var(--fs-sm); letter-spacing: .1em; }
@@ -1346,7 +1346,6 @@ html { scroll-padding-top: calc(var(--stuck-h, 0px) + 16px); }
 @media (max-width: 900px) {
     .story { grid-template-columns: 1fr; }
     .story__media { order: -1; max-width: 560px; position: static; }
-    .process__bg { width: 100%; }
     .process { grid-template-columns: 1fr; }
     .process-card:nth-child(even),
     .js .process-card.reveal.is-in:nth-child(even) { transform: none; }
