@@ -75,6 +75,16 @@ final class ContentRepository
                     break;
                 }
             }
+            if ($next === null) { // nothing before it (e.g. a new first section): go in front of the one that follows it
+                for ($i = array_search($key, $keys, true) + 1; $i < count($keys); $i++) {
+                    $after = Database::value('SELECT sort_order FROM sections WHERE page = ? AND section_key = ?', [$page, $keys[$i]]);
+                    if ($after !== null && $after !== false) {
+                        $next = (int)$after;
+                        Database::run('UPDATE sections SET sort_order = sort_order + 1 WHERE page = ? AND sort_order >= ?', [$page, $next]);
+                        break;
+                    }
+                }
+            }
             $next ??= (int)Database::value('SELECT COALESCE(MAX(sort_order),0)+1 FROM sections WHERE page = ?', [$page]);
             // IGNORE: if two requests race, only one creates the section (unique page+section_key).
             $st = Database::run(

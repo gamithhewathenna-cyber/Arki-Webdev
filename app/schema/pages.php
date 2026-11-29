@@ -467,11 +467,25 @@ $schema['store']['sections']['categories'] = $autoCategories('Store');
  *  CONTACT US (/contact/)
  *  Enquiries from the form are saved and listed under CMS → Enquiries.
  * ================================================================= */
+/** Slim black stripe under the header with the page title (reusable on any page). */
+$pageTitleSection = [
+    'tab'         => 'Title Stripe',
+    'label'       => 'Page Title Stripe',
+    'description' => 'Slim black stripe right under the header with the page title.',
+    'fields'      => [
+        'tagline' => ['type' => 'text', 'label' => 'Small line above the title', 'help' => 'e.g. Get In Touch. Leave blank to hide.'],
+        'heading' => ['type' => 'text', 'label' => 'Page title (H1)', 'required' => true],
+        'text'    => ['type' => 'text', 'label' => 'Short text (optional)', 'help' => 'One short line, shown on the right on large screens.'],
+    ],
+];
+
 $schema['contact'] = [
     'label'    => 'Contact Page',
     'url'      => 'contact/',
     'sortable' => true,
     'sections' => [
+        'page_title' => $pageTitleSection,
+
         'contact_intro' => [
             'tab'         => 'Introduction & Form',
             'label'       => 'Introduction, Contact Details & Form',

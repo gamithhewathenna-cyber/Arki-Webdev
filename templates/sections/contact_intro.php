@@ -22,7 +22,8 @@ $field = static function (string $name, string $label, string $type, bool $requi
     <div class="container contact-hero__inner">
         <div class="contact-hero__intro">
             <?php if (!empty($d['tagline'])): ?><p class="contact-hero__tagline"><?= e($d['tagline']) ?></p><?php endif; ?>
-            <h1 class="contact-hero__title"><?= lines(($d['heading'] ?? '') ?: 'Contact Us') ?></h1>
+            <?php $hTag = !empty($hasBanner) ? 'h2' : 'h1'; /* H1 is in the title stripe when it is shown */ ?>
+            <<?= $hTag ?> class="contact-hero__title"><?= lines(($d['heading'] ?? '') ?: 'Contact Us') ?></<?= $hTag ?>>
             <?php if (!empty($d['body'])): ?><div class="contact-hero__text"><?= paragraphs($d['body']) ?></div><?php endif; ?>
 
             <?php if (!empty($d['direct_heading']) || !empty($d['direct_text']) || $s['items']): ?>

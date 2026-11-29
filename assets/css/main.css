@@ -1530,3 +1530,10 @@ a.promo__media:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
     .section-banner--split .section-banner__bg::after { background: rgba(120, 120, 118, .62); }   /* photo behind, text stays readable */
     .section-banner--split .section-banner__inner > * { max-width: 100%; }
 }
+
+/* Page title stripe – slim black band under the header (e.g. Contact page) */
+.page-title { background: #0d0d0d; color: #fff; }
+.page-title__inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 40px; flex-wrap: wrap; padding-block: clamp(26px, 2.8vw, 56px); }
+.page-title__tagline { margin: 0 0 .45rem; font-size: var(--fs-xs); letter-spacing: .14em; color: var(--c-gold); }
+.page-title__heading { margin: 0; color: #fff; font-size: clamp(1.7rem, 1rem + 1.8vw, 3rem); line-height: 1.1; letter-spacing: .01em; }
+.page-title__text { margin: 0; max-width: 460px; font-size: var(--fs-sm); line-height: 1.6; color: rgba(255, 255, 255, .7); }

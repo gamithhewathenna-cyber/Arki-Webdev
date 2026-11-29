@@ -77,6 +77,9 @@ $shopBanner = [
 
 return [
     'contact' => [
+        'page_title' => [
+            'data' => ['tagline' => 'Get In Touch', 'heading' => 'Contact Us', 'text' => 'Showrooms in Sydney and Brisbane, open by appointment.'],
+        ],
         'contact_intro' => [
             'data' => [
                 'tagline'          => 'Designed For Work. Built For People.',
