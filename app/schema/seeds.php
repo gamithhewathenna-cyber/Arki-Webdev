@@ -192,6 +192,7 @@ return [
                 'link_label' => '',
                 'link_url'   => '',
                 'align'      => 'left',
+                'style'      => 'split',   // grey panel + photo, header above
             ],
         ],
         'story' => [

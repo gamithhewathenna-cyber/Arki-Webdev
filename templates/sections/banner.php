@@ -1,5 +1,6 @@
 <?php /** @var array $s */ $d = $s['data']; ?>
-<section class="section-banner<?= ($d['align'] ?? '') === 'left' ? ' section-banner--left' : '' ?>">
+<?php $split = ($d['style'] ?? 'full') === 'split'; /* split: grey panel with the text, photo fading in on the right */ ?>
+<section class="section-banner<?= $split ? ' section-banner--split section-banner--left' : (($d['align'] ?? '') === 'left' ? ' section-banner--left' : '') ?>">
     <div class="section-banner__bg"><?= picture($d['image'] ?? '', (string)($d['image_alt'] ?? ''), ['eager' => true]) ?></div>
     <div class="container section-banner__inner">
         <?php if (!empty($d['tagline'])): ?><p class="section-banner__tagline"><?= e($d['tagline']) ?></p><?php endif; ?>

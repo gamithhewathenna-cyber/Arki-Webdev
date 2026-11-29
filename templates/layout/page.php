@@ -11,8 +11,10 @@
 <?php endif; ?>
 <a class="skip-link" href="#main">Skip to content</a>
 <?php render('layout/topbar'); /* Top notification bar – CMS → Marketing → Notification Bar */ ?>
-<?php $hasBanner = isset($sections['banner']); ?>
-<?php render('layout/header', ['s' => $global['header'] ?? null, 'nav' => $global['navigation'] ?? null, 'overlay' => $hasBanner]); ?>
+<?php $hasBanner = isset($sections['banner']);
+// The header is drawn over the banner photo – except for the "split" banner style (grey panel + photo), where it sits above it.
+$overHeader = $hasBanner && (($sections['banner']['data']['style'] ?? 'full') !== 'split'); ?>
+<?php render('layout/header', ['s' => $global['header'] ?? null, 'nav' => $global['navigation'] ?? null, 'overlay' => $overHeader]); ?>
 
 <main id="main">
 <?php foreach ($sections as $key => $section): ?>

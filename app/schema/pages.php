@@ -536,7 +536,13 @@ $schema['contact'] = [
  *  ABOUT US (/about/)
  * ================================================================= */
 $aboutBanner = $bannerSection;
-$aboutBanner['fields']['align'] = ['type' => 'select', 'label' => 'Text position', 'options' => ['left' => 'Left', 'center' => 'Centred']];
+$aboutBanner['description'] = 'Banner at the top with the page title. Split style: grey panel with the text on the left, the photo fading in on the right, and the normal header above. Full style: photo across the whole width with the header on top of it.';
+$aboutBanner['fields'] = ['style' => ['type' => 'select', 'label' => 'Banner style', 'options' => [
+    'split' => 'Split – grey panel left, photo right (header above)',
+    'full'  => 'Full photo (header on top of the photo)',
+]]] + $aboutBanner['fields'];
+$aboutBanner['fields']['image']['help'] = 'Split style: the photo fills the right part and fades into the grey – keep the main subject on the right. Full style: a dark shade is added so the white text stays readable.';
+$aboutBanner['fields']['align'] = ['type' => 'select', 'label' => 'Text position (full style)', 'options' => ['left' => 'Left', 'center' => 'Centred']];
 
 $aboutInspiration = $home['inspiration'];
 $aboutInspiration['description'] = 'Heading, text and button, two images, then an optional grey box with a short statement.';
