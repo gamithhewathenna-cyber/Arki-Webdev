@@ -1515,10 +1515,10 @@ a.promo__media:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 /* Banner – "split" style (About page): grey panel with the text, photo fading in on the right,
    normal header above (Banner → Banner style: Split) */
 .section-banner--split { --split-grey: #a3a3a1; min-height: clamp(300px, 24.8vw, 900px); background: var(--split-grey); align-items: center; }
-.section-banner--split .section-banner__bg { left: 40%; }
-.section-banner--split .section-banner__bg img { object-position: center; }
+.section-banner--split .section-banner__bg { left: 0; }   /* photo runs the full width, from the left edge */
+.section-banner--split .section-banner__bg img { object-position: right center; }
 .section-banner--split .section-banner__bg::after {   /* the photo melts into the grey panel */
-    background: linear-gradient(90deg, var(--split-grey) 0%, rgba(163, 163, 161, .55) 18%, rgba(163, 163, 161, 0) 42%);
+    background: linear-gradient(90deg, rgba(163, 163, 161, .96) 0%, rgba(163, 163, 161, .9) 34%, rgba(163, 163, 161, .45) 50%, rgba(163, 163, 161, 0) 66%);
 }
 .section-banner--split .section-banner__inner { padding-block: clamp(40px, 4.5vw, 120px); }
 .section-banner--split .section-banner__inner > * { max-width: min(44vw, 820px); }
