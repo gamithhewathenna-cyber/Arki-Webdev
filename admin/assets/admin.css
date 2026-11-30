@@ -471,3 +471,6 @@ body.crop-open { overflow:hidden; }
     .col-actions { white-space: normal; }
     .col-actions > * { margin: 2px !important; }
 }
+
+/* Small forms inside table rows (Projects, Subscribers) */
+.adm-inline { display: inline-flex; gap: 6px; margin: 0; }

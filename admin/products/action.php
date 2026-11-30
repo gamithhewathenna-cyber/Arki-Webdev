@@ -32,6 +32,9 @@ if (isset($_POST['reorder'])) {
     } elseif ($table === 'terms' || $table === 'families') {
         $all = $ids;
         $sql = $table === 'terms' ? 'UPDATE product_terms SET sort_order = ? WHERE id = ?' : 'UPDATE product_families SET sort_order = ? WHERE id = ?';
+    } elseif ($table === 'projects' || $table === 'project_categories') { // Projects screens (whole list shown)
+        $all = $ids;
+        $sql = $table === 'projects' ? 'UPDATE projects SET sort_order = ? WHERE id = ?' : 'UPDATE project_categories SET sort_order = ? WHERE id = ?';
     } elseif ($table === 'family_members') {
         $all = $ids;
         $sql = 'UPDATE products SET family_order = ? WHERE id = ?';

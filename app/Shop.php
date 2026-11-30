@@ -94,8 +94,23 @@ final class Shop
             foreach ($c['children'] as $ch) $catMap[$ch['slug']] = (int)$ch['id'];
         }
 
-        $ui = ['q' => '', 'cat' => [], 'type' => [], 'avail' => [], 'material' => '', 'colour' => '', 'brand' => '', 'env' => '', 'min' => null, 'max' => null];
+        $ui = ['q' => '', 'cat' => [], 'type' => [], 'avail' => [], 'material' => '', 'colour' => '', 'brand' => '', 'env' => '', 'min' => null, 'max' => null, 'project' => '', 'project_name' => ''];
         $sql = [];
+
+        // "View Products" on a project card: only the products used in that project
+        $proj = is_string($_GET['project'] ?? null) ? substr(trim($_GET['project']), 0, 220) : '';
+        if ($proj !== '') {
+            try {
+                $pr = ProjectRepository::publishedBySlug($proj);
+            } catch (Throwable $e) {
+                $pr = null;
+            }
+            if ($pr) {
+                $ui['project'] = $pr['slug'];
+                $ui['project_name'] = $pr['name'];
+                $sql['project_id'] = (int)$pr['id'];
+            }
+        }
 
         $q = trim((string)($_GET['q'] ?? ''));
         if ($q !== '') {
@@ -142,6 +157,7 @@ final class Shop
             'material' => $ui['material'], 'colour' => $ui['colour'], 'brand' => $ui['brand'], 'env' => $ui['env'],
             'min' => $ui['min'], 'max' => $ui['max'], 'sort' => $sort !== 'featured' ? $sort : '',
             'section' => $ui['section'] ?? '',
+            'project' => $ui['project'] ?? '',
         ];
         if ($page > 1) $q['page'] = $page;
         return $q;

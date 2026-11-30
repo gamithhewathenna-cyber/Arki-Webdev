@@ -321,4 +321,40 @@ return [
             ],
         ],
     ],
+'projects' => [
+        'banner' => [
+            'data' => [
+                'style'      => 'split',
+                'image'      => 'uploads/demo/hero-store.jpg',
+                'image_alt'  => 'Bright home office with a desk and bookshelves',
+                'tagline'    => 'Designed For Work. Built For People.',
+                'heading'    => "Work We’re
+Proud Of",
+                'body'       => 'From single floors to whole headquarters, we help organisations create spaces their people actually want to be in.',
+                'link_label' => '',
+                'link_url'   => '',
+                'align'      => 'left',
+            ],
+        ],
+        'project_grid' => [
+            'data' => [
+                'tagline'      => 'See ARKI In The Workplace',
+                'heading'      => 'Our Projects',
+                'body'         => 'Explore environments where furniture, functionality and thoughtful design come together - from individual spaces to complete workplace transformations.',
+                'all_label'    => 'All Projects',
+                'button_label' => 'View Products',
+                'per_page'     => '6',
+            ],
+        ],
+        'newsletter' => [
+            'data' => [
+                'heading'      => 'Get Our Ideas In Your Inbox',
+                'body'         => 'Occasional insights on workplace and learning design, new products and project stories. No noise - just the good stuff.',
+                'placeholder'  => 'Email Address',
+                'button_label' => 'Subscribe',
+                'success'      => 'Thank you - you’re on the list.',
+            ],
+        ],
+        'cta' => ['copy_from' => 'shop', 'copy_key' => 'product_cta'],   // "Ready To Put Ideas Into Practice?"
+    ],
 ];

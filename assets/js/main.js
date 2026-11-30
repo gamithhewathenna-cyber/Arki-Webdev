@@ -513,7 +513,7 @@
 
         // Cards inside grids / sliders come in one after another
         var items = [];
-        document.querySelectorAll('.hero-grid, .category-grid, .product-grid, .family-grid, .solutions-grid, .inspiration-grid, .gallery-grid, .showroom-grid, .related-slider__track, .team-track, .cart-list').forEach(function (grid) {
+        document.querySelectorAll('.hero-grid, .category-grid, .product-grid, .family-grid, .solutions-grid, .inspiration-grid, .gallery-grid, .showroom-grid, .related-slider__track, .team-track, .project-grid, .cart-list').forEach(function (grid) {
             Array.prototype.forEach.call(grid.children, function (el, i) {
                 el.style.setProperty('--reveal-delay', Math.min(i, 7) * 90 + 'ms');
                 items.push(el);
@@ -531,7 +531,7 @@
 
         blocks.forEach(function (el) {
             // a section holding a card grid only fades – its cards do the moving
-            if (el.querySelector('.hero-grid, .category-grid, .product-grid, .family-grid, .solutions-grid, .inspiration-grid, .gallery-grid, .showroom-grid, .related-slider__track, .team-track')) el.classList.add('reveal--fade');
+            if (el.querySelector('.hero-grid, .category-grid, .product-grid, .family-grid, .solutions-grid, .inspiration-grid, .gallery-grid, .showroom-grid, .related-slider__track, .team-track, .project-grid')) el.classList.add('reveal--fade');
             el.classList.add('reveal');
             io.observe(el);
         });

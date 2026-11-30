@@ -57,6 +57,9 @@ final class ProductRepository
             $w[] = "EXISTS (SELECT 1 FROM product_term_links cl JOIN product_terms ct ON ct.id = cl.term_id
                             WHERE cl.product_id = p.id AND (ct.id IN ($in) OR ct.parent_id IN ($in)))";
         }
+        if (!empty($f['project_id'])) { // products used in one project (Projects page → View Products)
+            $w[] = 'EXISTS (SELECT 1 FROM project_products pp WHERE pp.product_id = p.id AND pp.project_id = ' . (int)$f['project_id'] . ')';
+        }
         if (!empty($f['type_ids'])) {
             $w[] = 'p.type_id IN (' . implode(',', array_map('intval', $f['type_ids'])) . ')';
         }

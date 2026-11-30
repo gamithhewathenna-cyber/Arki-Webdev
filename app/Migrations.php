@@ -102,6 +102,13 @@ final class Migrations
                     self::linkCategoryCards($store, $list);
                 }
             },
+
+            // Projects module + newsletter sign-ups (app/schema/projects_db.php).
+            '2026-11-30-projects' => static function (): void {
+                foreach (self::statements((string)require APP_PATH . '/schema/projects_db.php') as $sql) {
+                    Database::pdo()->exec($sql);
+                }
+            },
         ];
     }
 

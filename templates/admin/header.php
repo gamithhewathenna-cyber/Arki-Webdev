@@ -52,10 +52,19 @@
             </a>
         </div>
 
+        <?php $prjOpen = str_starts_with((string)$active, 'prj:') || $active === 'projects'; ?>
+        <p class="adm-nav__label" id="nav-projects">Projects</p>
+        <div role="group" aria-labelledby="nav-projects">
+            <a class="adm-nav__link<?= $prjOpen ? ' is-active' : '' ?>" href="<?= e(url('admin/projects/')) ?>"<?= $prjOpen ? ' aria-current="page"' : '' ?>>
+                <?= admin_icon('folder') ?><span>Projects</span>
+            </a>
+        </div>
+
         <p class="adm-nav__label" id="nav-marketing">Marketing</p>
         <div role="group" aria-labelledby="nav-marketing">
             <?= $navLink('topbar', 'Notification Bar', 'admin/?page=topbar', 'bell') ?>
             <?= $navLink('popup', 'Promo Popup', 'admin/?page=popup', 'megaphone') ?>
+            <?= $navLink('subscribers', 'Subscribers', 'admin/subscribers.php', 'mail') ?>
         </div>
 
         <?php $newEnquiries = 0;

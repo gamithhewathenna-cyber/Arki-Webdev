@@ -570,8 +570,9 @@
     var relAdd = document.querySelector('[data-related-add]');
     var relList = document.querySelector('[data-related-list]');
     if (relAdd && relList) {
+        var relName = relList.getAttribute('data-field-name') || 'related[]';   // also used for a project's products (products[])
         var syncOptions = function () {
-            var chosen = Array.prototype.map.call(relList.querySelectorAll('input[name="related[]"]'), function (i) { return i.value; });
+            var chosen = Array.prototype.map.call(relList.querySelectorAll('input[type=hidden]'), function (i) { return i.name === relName ? i.value : null; }).filter(Boolean);
             Array.prototype.forEach.call(relAdd.options, function (o) { if (o.value) o.disabled = chosen.indexOf(o.value) !== -1; });
         };
         relAdd.addEventListener('change', function () {
@@ -582,8 +583,9 @@
             li.setAttribute('data-sortable-item', '');
             li.setAttribute('data-repeater-row', '');
             li.innerHTML = '<button type="button" class="adm-handle" data-drag-handle title="Drag to reorder" aria-label="Move">⋮⋮</button>'
-                + '<input type="hidden" name="related[]"><span class="rep__label"></span>'
+                + '<input type="hidden"><span class="rep__label"></span>'
                 + '<button type="button" class="adm-icon adm-icon--danger" data-repeater-remove aria-label="Remove">✕</button>';
+            li.querySelector('input').name = relName;
             li.querySelector('input').value = o.value;
             li.querySelector('.rep__label').textContent = o.textContent;
             relList.appendChild(li);

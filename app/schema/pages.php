@@ -655,6 +655,51 @@ $schema['about'] = [
 ];
 
 /* =================================================================
+ *  PROJECTS (/projects/) – the projects themselves are managed in
+ *  CMS → Projects; this page only holds the texts around them.
+ * ================================================================= */
+$projectsBanner = $aboutBanner;
+$projectsBanner['fields']['link_label']['help'] = 'Leave blank to hide.';
+
+$newsletterSection = [
+    'tab'         => 'Newsletter',
+    'label'       => 'Newsletter Sign-Up',
+    'description' => 'Coloured band with an email sign-up. Sign-ups are listed in CMS → Marketing → Subscribers.',
+    'fields'      => [
+        'heading'      => ['type' => 'text', 'label' => 'Heading'],
+        'body'         => ['type' => 'textarea', 'label' => 'Text'],
+        'placeholder'  => ['type' => 'text', 'label' => 'Email field placeholder'],
+        'button_label' => ['type' => 'text', 'label' => 'Button text'],
+        'success'      => ['type' => 'text', 'label' => 'Message after signing up'],
+    ],
+];
+
+$schema['projects'] = [
+    'label'    => 'Projects Page',
+    'url'      => 'projects/',
+    'nav'      => false,          // opened from CMS → Projects → Projects Page Texts
+    'sortable' => true,
+    'sections' => [
+        'banner'       => $projectsBanner,
+        'project_grid' => [
+            'tab'         => 'Projects Grid',
+            'label'       => 'Our Projects – Grid',
+            'description' => 'Heading, category tabs, project cards and page numbers. The projects themselves are added and edited under CMS → Projects.',
+            'fields'      => [
+                'tagline'      => ['type' => 'text', 'label' => 'Tagline'],
+                'heading'      => ['type' => 'text', 'label' => 'Heading'],
+                'body'         => ['type' => 'textarea', 'label' => 'Intro text'],
+                'all_label'    => ['type' => 'text', 'label' => 'First tab text', 'help' => 'The tab that shows every project, e.g. All Projects'],
+                'button_label' => ['type' => 'text', 'label' => 'Card link text', 'help' => 'e.g. View Products – opens the products used in that project. Hidden on projects without products.'],
+                'per_page'     => ['type' => 'select', 'label' => 'Projects per page', 'options' => ['6' => '6 (two rows)', '9' => '9 (three rows)', '12' => '12 (four rows)']],
+            ],
+        ],
+        'newsletter'   => $newsletterSection,
+        'cta'          => $home['cta'],
+    ],
+];
+
+/* =================================================================
  *  PROMO POPUP – shown on every page once the visitor scrolls down.
  *  Own menu entry in the CMS (Marketing → Promo Popup).
  * ================================================================= */

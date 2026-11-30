@@ -43,6 +43,7 @@ $curMax = $ui['max'] ?? $pMax;
 
         <aside class="shop-filters" id="shop-filters" aria-label="Filters">
             <form class="shop-filters__form" id="shop-filter-form" method="get" action="<?= e($base) ?>" data-shop-filters>
+                <?php if (!empty($ui['project'])): ?><input type="hidden" name="project" value="<?= e($ui['project']) ?>"><?php endif; ?>
                 <div class="shop-filters__head">
                     <h2 class="shop-filters__heading">Filters</h2>
                     <button class="shop-filters__close" type="button" data-filters-close aria-label="Close filters"><?= icon('close') ?></button>
@@ -150,6 +151,13 @@ $curMax = $ui['max'] ?? $pMax;
         </aside>
 
         <div class="shop__main">
+            <?php if (!empty($ui['project'])): /* came from a project card on the Projects page */ ?>
+            <div class="shop-project-note">
+                <p>Products used in <strong><?= e($ui['project_name']) ?></strong></p>
+                <a class="text-link text-link--xs" href="<?= e(listing_url($store, array_diff_key(Shop::query($ui, $sort), ['project' => 1]))) ?>">Show all products</a>
+                <a class="text-link text-link--xs" href="<?= e(url('projects/')) ?>">Back to projects</a>
+            </div>
+            <?php endif; ?>
             <div class="shop-toolbar">
                 <button class="shop-toolbar__filters" type="button" data-filters-open aria-controls="shop-filters"><?= icon('menu') ?> Filters<?= $active ? ' •' : '' ?></button>
                 <p class="shop-toolbar__count" aria-live="polite"><?= $total ?> product<?= $total === 1 ? '' : 's' ?></p>

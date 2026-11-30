@@ -45,6 +45,8 @@ require APP_PATH . '/Mailer.php';
 require APP_PATH . '/UserAuth.php';
 require APP_PATH . '/Cart.php';
 require APP_PATH . '/Account.php';
+require APP_PATH . '/ProjectRepository.php';
+require APP_PATH . '/Newsletter.php';
 
 Database::connect($config['db']);
 
