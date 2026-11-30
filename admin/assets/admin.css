@@ -474,3 +474,9 @@ body.crop-open { overflow:hidden; }
 
 /* Small forms inside table rows (Projects, Subscribers) */
 .adm-inline { display: inline-flex; gap: 6px; margin: 0; }
+
+/* Projects → Edit: "Project page" group title and stacked FAQ rows */
+.adm-group-title { margin: 34px 0 14px; font-size: 18px; }
+.rep__row--stack { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: stretch; padding: 14px 0; }
+.rep__row--stack input, .rep__row--stack textarea { width: 100%; }
+.rep__row--stack .adm-link { justify-self: start; }

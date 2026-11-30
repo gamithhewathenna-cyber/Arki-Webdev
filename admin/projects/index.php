@@ -10,9 +10,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $id = (int)($_POST['id'] ?? 0);
     $row = Database::one('SELECT name, image FROM projects WHERE id = ?', [$id]);
     if ($row && ($_POST['do'] ?? '') === 'delete') {
+        $files = array_filter([$row['image'], ProjectRepository::details($id)['hero_image'] ?? null]);
+        foreach (ProjectRepository::images($id) as $img) $files[] = $img['path'];
         Database::run('DELETE FROM project_products WHERE project_id = ?', [$id]);
+        Database::run('DELETE FROM project_images WHERE project_id = ?', [$id]);
+        Database::run('DELETE FROM project_details WHERE project_id = ?', [$id]);
         Database::run('DELETE FROM projects WHERE id = ?', [$id]);
-        if ($row['image']) Uploader::deleteIfUnused($row['image']);
+        foreach (array_unique($files) as $file) Uploader::deleteIfUnused($file); // only files nothing else uses
         flash('success', 'Project “' . $row['name'] . '” deleted.');
     } elseif ($row && ($_POST['do'] ?? '') === 'toggle') {
         Database::run("UPDATE projects SET status = IF(status = 'published', 'draft', 'published'), updated_at = NOW() WHERE id = ?", [$id]);

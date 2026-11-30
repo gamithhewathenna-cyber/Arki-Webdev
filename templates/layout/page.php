@@ -13,7 +13,8 @@
 <?php render('layout/topbar'); /* Top notification bar – CMS → Marketing → Notification Bar */ ?>
 <?php $hasBanner = isset($sections['banner']) || isset($sections['page_title']); // the page title (H1) is in a banner / title stripe
 // The header is drawn over the banner photo – except for the "split" banner style (grey panel + photo), where it sits above it.
-$overHeader = isset($sections['banner']) && (($sections['banner']['data']['style'] ?? 'full') !== 'split'); ?>
+$overHeader = !empty($overlayHeader) // e.g. project pages: header over the hero photo
+    || (isset($sections['banner']) && (($sections['banner']['data']['style'] ?? 'full') !== 'split')); ?>
 <?php render('layout/header', ['s' => $global['header'] ?? null, 'nav' => $global['navigation'] ?? null, 'overlay' => $overHeader]); ?>
 
 <main id="main">

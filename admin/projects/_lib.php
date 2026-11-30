@@ -14,6 +14,13 @@ require dirname(__DIR__) . '/products/_lib.php';
 
 /** Project thumbnail shape on the Projects page (portrait card). */
 const PRJ_CROP = ['w' => 870, 'h' => 1000];
+/** Project page: wide hero photo at the top. */
+const PRJ_HERO_CROP = ['w' => 2400, 'h' => 1100];
+/** Project page gallery: repeats one wide photo, then three squares. */
+const PRJ_GALLERY_CROP = ['presets' => [
+    ['Wide – full row (photos 1, 5, 9 …)', 2000, 700],
+    ['Square – row of three', 1000, 1000],
+]];
 
 /** Horizontal menu across the top of every Projects screen. */
 function prj_nav(string $active): void

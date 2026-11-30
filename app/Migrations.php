@@ -109,6 +109,13 @@ final class Migrations
                     Database::pdo()->exec($sql);
                 }
             },
+
+            // Project detail pages: hero, facts, FAQs, gallery (app/schema/project_details_db.php).
+            '2026-11-30-project-details' => static function (): void {
+                foreach (self::statements((string)require APP_PATH . '/schema/project_details_db.php') as $sql) {
+                    Database::pdo()->exec($sql);
+                }
+            },
         ];
     }
 

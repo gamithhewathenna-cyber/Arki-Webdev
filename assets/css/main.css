@@ -1553,7 +1553,7 @@ a.promo__media:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 
 .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(36px, 4vw, 80px) clamp(14px, 1.6vw, 34px); margin-top: clamp(30px, 3.4vw, 64px); }
 .project-tile { position: relative; display: flex; flex-direction: column; }
-.project-tile__media { aspect-ratio: 870 / 1000; border-radius: clamp(14px, 1.4vw, 24px); overflow: hidden; background: #e2e2e2; }
+.project-tile__media { display: block; aspect-ratio: 870 / 1000; border-radius: clamp(14px, 1.4vw, 24px); overflow: hidden; background: #e2e2e2; }
 .project-tile__media picture, .project-tile__media img { display: block; width: 100%; height: 100%; }
 .project-tile__media img { object-fit: cover; transition: transform .8s var(--ease); }
 .project-tile:hover .project-tile__media img { transform: scale(1.04); }
@@ -1600,4 +1600,73 @@ a.promo__media:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 @media (max-width: 560px) {
     .project-grid { grid-template-columns: 1fr; }
     .project-tile__box { margin-inline: 6%; }
+}
+
+/* ==========================================================================
+   Project page (/project/?p=…)
+   ========================================================================== */
+/* Hero: full-width photo, header on top, title over the photo, bottom melts into the page */
+.project-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(520px, 54vw, 1200px); color: #fff; background: #2a2a2a; }
+.project-hero__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.project-hero__bg picture, .project-hero__bg img { display: block; width: 100%; height: 100%; }
+.project-hero__bg img { object-fit: cover; }
+.project-hero__bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+        linear-gradient(180deg, rgba(0, 0, 0, .42) 0%, rgba(0, 0, 0, 0) 22%),                       /* header stays readable */
+        linear-gradient(180deg, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, .38) 62%, rgba(0, 0, 0, .2) 76%, rgba(0, 0, 0, 0) 84%),  /* behind the title */
+        linear-gradient(180deg, rgba(244, 244, 244, 0) 74%, var(--c-bg) 100%);                      /* fades into the page */
+}
+.project-hero__inner { width: 100%; padding-top: clamp(140px, 12vw, 280px); padding-bottom: clamp(90px, 10vw, 230px); }
+.project-hero__inner > * { max-width: min(62vw, 1100px); }
+.project-hero__eyebrow { margin: 0 0 .6rem; font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
+.project-hero__title { color: #fff; font-size: clamp(1.9rem, 1rem + 2.4vw, 3.8rem); line-height: 1.15; letter-spacing: .01em; text-shadow: 0 2px 18px rgba(0, 0, 0, .25); }
+.project-hero__text { margin: .9rem 0 0; max-width: min(46vw, 760px); font-size: var(--fs-sm); line-height: 1.6; color: rgba(255, 255, 255, .92); }
+
+/* About: text on the left, facts box on the right */
+.project-about { padding-top: clamp(10px, 1.5vw, 30px); }
+.project-about__inner { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); gap: clamp(32px, 7vw, 180px); align-items: start; }
+.project-about__text p { margin: 0 0 1.3em; font-size: var(--fs-sm); line-height: 1.75; color: var(--c-muted); }
+.project-about__text .project-about__lead { color: var(--c-ink); font-weight: 600; line-height: 1.6; }
+.project-facts__list { margin: 0; border-top: 1px solid #dcdcdc; }
+.project-facts__row { display: grid; grid-template-columns: minmax(90px, .55fr) minmax(0, 1fr); gap: 16px; padding: clamp(12px, 1.1vw, 20px) 0; border-bottom: 1px solid #dcdcdc; font-size: var(--fs-xs); line-height: 1.6; }
+.project-facts__row dt { color: var(--c-ink); font-weight: 600; }
+.project-facts__row dd { margin: 0; color: var(--c-muted); }
+.project-facts__row ul { margin: 0; padding-left: 1.1em; list-style: disc; }
+.project-facts__btn { margin-top: clamp(18px, 1.8vw, 30px); }
+
+/* Gallery: one wide photo, then three squares – repeating */
+.project-gallery { padding-bottom: clamp(40px, 5vw, 110px); }
+.project-gallery__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, .9vw, 16px); margin: 0; padding: 0; list-style: none; }
+.project-gallery__item { aspect-ratio: 1 / 1; border-radius: clamp(12px, 1.2vw, 20px); }
+.project-gallery__item:nth-child(4n+1) { grid-column: 1 / -1; aspect-ratio: 2000 / 700; }
+.project-gallery__item img { transition: transform .8s var(--ease); }
+.project-gallery__item:hover img { transform: scale(1.03); }
+
+/* FAQs */
+.project-faq { padding-top: 0; }
+.project-faq__head { text-align: center; }
+.project-faq__list { max-width: 720px; margin: clamp(26px, 3vw, 56px) auto 0; }
+.faq { border-bottom: 1px solid #dcdcdc; text-align: center; }
+.faq__q { list-style: none; cursor: pointer; padding: clamp(14px, 1.3vw, 22px) 28px; font-size: var(--fs-sm); color: var(--c-ink); position: relative; transition: color .2s; }
+.faq__q::-webkit-details-marker { display: none; }
+.faq__q::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 1.1em; color: var(--c-muted); transition: transform .25s var(--ease); }
+.faq[open] .faq__q::after { transform: translateY(-50%) rotate(45deg); }
+.faq__q:hover { color: var(--c-gold); }
+.faq__q:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+.faq__a { padding: 0 8px clamp(16px, 1.5vw, 26px); font-size: var(--fs-sm); line-height: 1.7; color: var(--c-muted); }
+.faq__a p { margin: 0 0 .6em; }
+.project-back { margin-top: 0; margin-bottom: clamp(30px, 3vw, 60px); text-align: center; }
+
+/* the whole project card opens the project page */
+.project-tile:hover .project-tile__link { color: var(--c-gold); }
+
+@media (max-width: 900px) {
+    .project-about__inner { grid-template-columns: 1fr; }
+    .project-hero__inner > *, .project-hero__text { max-width: 100%; }
+}
+@media (max-width: 560px) {
+    .project-gallery__grid { grid-template-columns: 1fr 1fr; }
+    .project-gallery__item:nth-child(4n+1) { aspect-ratio: 16 / 9; }
+    .project-gallery__item:nth-child(4n) { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
 }

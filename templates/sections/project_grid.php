@@ -27,7 +27,7 @@ $link = static function (array $q) use ($base): string {
     $q = array_filter($q, static fn($v) => $v !== '' && $v !== null && $v !== 1);
     return $base . ($q ? '?' . http_build_query($q) : '') . '#projects';
 };
-$btn = trim((string)($d['button_label'] ?? 'View Products'));
+$btn = trim((string)($d['button_label'] ?? '')) ?: 'View Project';
 ?>
 <section class="section section-projects-grid" id="projects" aria-labelledby="projects-title">
     <div class="container">
@@ -53,14 +53,12 @@ $btn = trim((string)($d['button_label'] ?? 'View Products'));
             <?php foreach ($projects as $p):
                 $meta = implode(' · ', array_filter([(string)$p['location'], (string)($p['category_name'] ?? '')])); ?>
             <li class="project-tile">
-                <div class="project-tile__media"><?= picture((string)$p['image'], (string)(($p['image_alt'] ?? '') ?: $p['name'])) ?></div>
+                <a class="project-tile__media" href="<?= e(ProjectRepository::url($p['slug'])) ?>" tabindex="-1" aria-hidden="true"><?= picture((string)$p['image'], (string)(($p['image_alt'] ?? '') ?: $p['name'])) ?></a>
                 <div class="project-tile__box">
                     <?php if (!empty($p['eyebrow'])): ?><p class="project-tile__eyebrow"><?= e($p['eyebrow']) ?></p><?php endif; ?>
                     <h3 class="project-tile__name"><?= e($p['name']) ?></h3>
                     <?php if ($meta !== ''): ?><p class="project-tile__meta"><?= e($meta) ?></p><?php endif; ?>
-                    <?php if ($btn !== '' && (int)$p['product_count'] > 0): ?>
-                    <a class="project-tile__link" href="<?= e(listing_url('store', ['project' => $p['slug']])) ?>"><?= e($btn) ?><span class="sr-only"> – <?= e($p['name']) ?></span></a>
-                    <?php endif; ?>
+                    <a class="project-tile__link" href="<?= e(ProjectRepository::url($p['slug'])) ?>"><?= e($btn) ?><span class="sr-only"> – <?= e($p['name']) ?></span></a>
                 </div>
             </li>
             <?php endforeach; ?>

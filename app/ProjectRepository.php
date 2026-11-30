@@ -45,6 +45,79 @@ final class ProjectRepository
         return [$rows, $total];
     }
 
+    /** Web address of a project's own page. */
+    public static function url(string $slug): string
+    {
+        return url('project/?p=' . rawurlencode($slug));
+    }
+
+    /**
+     * Everything for the project page: the project, its page content (hero, intro,
+     * facts, FAQs), gallery photos and how many published products it uses.
+     * Drafts only when $preview (signed-in administrators).
+     */
+    public static function detail(string $slug, bool $preview = false): ?array
+    {
+        $p = Database::one(
+            'SELECT p.*, c.name AS category_name FROM projects p LEFT JOIN project_categories c ON c.id = p.category_id
+             WHERE p.slug = ?' . ($preview ? '' : " AND p.status = 'published'"),
+            [$slug]
+        );
+        if (!$p) return null;
+        $d = Database::one('SELECT * FROM project_details WHERE project_id = ?', [$p['id']]) ?: [];
+        $p['hero_image'] = (string)(($d['hero_image'] ?? '') ?: $p['image']);
+        $p['hero_title'] = (string)(($d['hero_title'] ?? '') ?: $p['name']);
+        $p['hero_text']  = (string)($d['hero_text'] ?? '');
+        $p['intro']      = (string)($d['intro'] ?? '');
+        $p['facts']      = self::parseFacts((string)($d['facts'] ?? ''));
+        $p['faqs']       = self::faqs((string)($d['faqs'] ?? ''));
+        $p['images']     = self::images((int)$p['id']);
+        $p['product_count'] = (int)Database::value(
+            "SELECT COUNT(*) FROM project_products pp JOIN products pr ON pr.id = pp.product_id AND pr.status = 'published' WHERE pp.project_id = ?",
+            [$p['id']]
+        );
+        return $p;
+    }
+
+    public static function images(int $projectId): array
+    {
+        return Database::all('SELECT * FROM project_images WHERE project_id = ? ORDER BY sort_order, id', [$projectId]);
+    }
+
+    /** Page content row of a project (empty values when none saved yet). */
+    public static function details(int $projectId): array
+    {
+        return (Database::one('SELECT * FROM project_details WHERE project_id = ?', [$projectId]) ?: [])
+            + ['hero_image' => '', 'hero_title' => '', 'hero_text' => '', 'intro' => '', 'facts' => '', 'faqs' => ''];
+    }
+
+    /**
+     * Facts box: one fact per line, "Label | value". Several values separated by ";"
+     * become a bullet list.  Returns [[label, [values…]], …].
+     */
+    public static function parseFacts(string $text): array
+    {
+        $out = [];
+        foreach (preg_split('/\R/', $text) as $line) {
+            if (trim($line) === '') continue;
+            [$label, $value] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
+            $values = array_values(array_filter(array_map('trim', explode(';', $value)), static fn($v) => $v !== ''));
+            if ($label !== '' || $values) $out[] = [$label, $values];
+        }
+        return $out;
+    }
+
+    /** FAQs stored as JSON [{q, a}, …]. */
+    public static function faqs(string $json): array
+    {
+        $out = [];
+        foreach ((array)(json_decode($json, true) ?: []) as $f) {
+            $q = trim((string)($f['q'] ?? ''));
+            if ($q !== '') $out[] = ['q' => $q, 'a' => trim((string)($f['a'] ?? ''))];
+        }
+        return $out;
+    }
+
     /** A published project by its web name (used by the "View Products" filter). */
     public static function publishedBySlug(string $slug): ?array
     {

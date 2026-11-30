@@ -226,6 +226,8 @@ final class Uploader
             ['SELECT COUNT(*) FROM product_terms WHERE image = ?', [$rel]],
             ['SELECT COUNT(*) FROM product_families WHERE image = ?', [$rel]],
             ['SELECT COUNT(*) FROM projects WHERE image = ?', [$rel]],
+            ['SELECT COUNT(*) FROM project_details WHERE hero_image = ?', [$rel]],
+            ['SELECT COUNT(*) FROM project_images WHERE path = ?', [$rel]],
             ['SELECT COUNT(*) FROM settings WHERE setting_value = ?', [$rel]],
         ];
         $n = 0;
