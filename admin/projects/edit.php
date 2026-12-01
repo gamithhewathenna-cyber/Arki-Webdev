@@ -156,31 +156,37 @@ prj_nav($id ? 'prj:all' : 'prj:new');
         <h1><?= $id ? e($p['name']) : 'Add New Project' ?></h1>
         <p class="muted">Shown as a card on the <a href="<?= e(url('projects/')) ?>" target="_blank" rel="noopener">Projects page ↗</a></p>
     </div>
+    <?php if ($id && $p['status'] === 'published'): ?>
+    <div class="adm-head__actions">
+        <a class="adm-btn adm-btn--ghost" href="<?= e(ProjectRepository::url($p['slug'])) ?>" target="_blank" rel="noopener">View project page ↗</a>
+        <?php if ($chosen): ?><a class="adm-btn adm-btn--ghost" href="<?= e(listing_url('store', ['project' => $p['slug']])) ?>" target="_blank" rel="noopener">View its products ↗</a><?php endif; ?>
+    </div>
+    <?php endif; ?>
 </header>
 
-<form method="post" enctype="multipart/form-data" class="adm-form">
+<form method="post" enctype="multipart/form-data" class="adm-form adm-stack">
     <?= csrf_field() ?>
-    <div class="adm-split adm-split--wide">
-        <div>
-            <section class="adm-card">
-                <h2>Project card</h2>
-                <?= p_field('Project name', p_input('name', $p['name'], ['max' => 200, 'required' => true]), 'e.g. XYZ Headquarters', 'f_name', true) ?>
-                <div class="adm-grid-2">
-                    <?= p_field('Small gold line (optional)', p_input('eyebrow', $p['eyebrow'], ['max' => 150]), 'Shown above the name, e.g. the client or type of fit-out.', 'f_eyebrow') ?>
-                    <?= p_field('Location', p_input('location', $p['location'], ['max' => 150]), 'e.g. Melbourne, VIC', 'f_location') ?>
-                </div>
-                <div class="field"><label for="f_category_id">Category</label>
-                    <?= p_select('category_id', $catOptions, $p['category_id'] ?? '', '— No category —') ?>
-                    <p class="help">Shown after the location (Melbourne, VIC · <em>Workplace</em>) and used for the tabs. <a href="categories.php">Manage categories</a></p></div>
-                <?= p_field('Web name', p_input('slug', $p['slug'], ['max' => 200, 'placeholder' => 'Created from the name']), 'Used in links. Leave blank to create it from the name.', 'f_slug') ?>
-            </section>
-
-            <section class="adm-card">
-                <h2>Thumbnail</h2>
-                <div class="field"><label for="img_project">Project photo</label>
-                    <?= AdminForm::imageInput('img_project', 'img_project', PRJ_CROP, (string)($p['image'] ?? ''), 'remove[image]', 'Project photo') ?><?= AdminForm::imageHelp(PRJ_CROP) ?></div>
-                <?= p_field('Image description (alt text)', p_input('image_alt', $p['image_alt'], ['max' => 255]), 'Describe the photo for screen readers, e.g. Open-plan office with lounge seating.', 'f_image_alt') ?>
-            </section>
+    <section class="adm-card">
+        <h2>Project card <span class="muted small">(on the Projects page)</span></h2>
+        <div class="adm-cols adm-cols--2">
+            <?= p_field('Project name', p_input('name', $p['name'], ['max' => 200, 'required' => true]), 'e.g. XYZ Headquarters', 'f_name', true) ?>
+            <?= p_field('Small gold line (optional)', p_input('eyebrow', $p['eyebrow'], ['max' => 150]), 'Shown above the name, e.g. the client or type of fit-out.', 'f_eyebrow') ?>
+            <?= p_field('Location', p_input('location', $p['location'], ['max' => 150]), 'e.g. Melbourne, VIC', 'f_location') ?>
+            <div class="field"><label for="f_category_id">Category</label>
+                <?= p_select('category_id', $catOptions, $p['category_id'] ?? '', '— No category —') ?>
+                <p class="help">Used for the tabs. <a href="categories.php">Manage categories</a></p></div>
+        </div>
+        <div class="adm-cols adm-cols--3">
+            <div class="field"><label for="f_status">Status</label><?= p_select('status', ProjectRepository::STATUSES, $p['status'], '') ?></div>
+            <?= p_field('Order', p_input('sort_order', $p['sort_order'], ['type' => 'number', 'placeholder' => 'Last']), 'Lower numbers come first – or drag in the list.', 'f_sort_order') ?>
+            <?= p_field('Web name', p_input('slug', $p['slug'], ['max' => 200, 'placeholder' => 'Created from the name']), 'Used in links. Leave blank to create it.', 'f_slug') ?>
+        </div>
+        <div class="adm-media-row">
+            <div class="field"><label for="img_project">Card photo</label>
+                <?= AdminForm::imageInput('img_project', 'img_project', PRJ_CROP, (string)($p['image'] ?? ''), 'remove[image]', 'Card photo') ?><?= AdminForm::imageHelp(PRJ_CROP) ?></div>
+            <?= p_field('Image description (alt text)', p_input('image_alt', $p['image_alt'], ['max' => 255]), 'Describe the photo for screen readers, e.g. Open-plan office with lounge seating.', 'f_image_alt') ?>
+        </div>
+    </section>
 
             <section class="adm-card">
                 <h2>Products used in this project</h2>
@@ -197,7 +203,7 @@ prj_nav($id ? 'prj:all' : 'prj:new');
                             <button type="button" class="adm-icon adm-icon--danger" data-repeater-remove aria-label="Remove">✕</button></li>
                         <?php endforeach; ?>
                     </ul>
-                    <p class="help">The card’s “View Products” link opens these products in the Store. With no products, the link is hidden. Unpublished products are never shown.</p>
+                    <p class="help">Shown on the project page as a “View Products Used” button that opens these products in the Store. With no products, the button is hidden. Unpublished products are never shown.</p>
                 </div>
             </section>
 
@@ -205,12 +211,14 @@ prj_nav($id ? 'prj:all' : 'prj:new');
 
             <section class="adm-card">
                 <h2>1. Heading</h2>
+                <div class="adm-media-row">
                 <div class="field"><label for="img_hero">Heading image</label>
                     <?= AdminForm::imageInput('img_hero', 'img_hero', PRJ_HERO_CROP, (string)$det['hero_image'], 'remove[hero]', 'Heading image') ?>
                     <p class="help">Wide photo at the top of the page (the header sits on it). Also shown as the large photo above the 3 photos further down. Leave empty to use the card photo.</p><?= AdminForm::imageHelp(PRJ_HERO_CROP) ?></div>
                 <div class="field"><label for="f_hero_title">Heading title</label>
                     <?= p_textarea('hero_title', $det['hero_title'], 2, ['max' => 255]) ?>
                     <p class="help">Press Enter for a second line. Leave empty to use the project name.</p></div>
+                </div>
             </section>
 
             <section class="adm-card">
@@ -222,7 +230,7 @@ prj_nav($id ? 'prj:all' : 'prj:new');
 
             <section class="adm-card">
                 <h2>3. Project facts <span class="muted small">(box beside the description)</span></h2>
-                <div class="adm-grid-2">
+                <div class="adm-cols adm-cols--4">
                     <?= p_field('Client', p_input('fact[client]', $factsVal['client'], ['id' => 'f_fact_client', 'max' => 200]), '', 'f_fact_client') ?>
                     <?= p_field('Location', p_input('fact[location]', $factsVal['location'], ['id' => 'f_fact_location', 'max' => 200, 'placeholder' => (string)($p['location'] ?? '')]), '', 'f_fact_location') ?>
                     <?= p_field('Sector', p_input('fact[sector]', $factsVal['sector'], ['id' => 'f_fact_sector', 'max' => 200, 'placeholder' => (string)($catOptions[$p['category_id'] ?? 0] ?? 'e.g. Workplace')]), '', 'f_fact_sector') ?>
@@ -235,7 +243,7 @@ prj_nav($id ? 'prj:all' : 'prj:new');
                 <h2>4. Photos <span class="muted small">(the row of 3)</span></h2>
                 <div class="adm-photo-slots">
                     <?php foreach ([1, 2, 3] as $n): $ph = $gallery[$n - 1] ?? null; ?>
-                    <div class="adm-photo-slot">
+                    <div class="adm-photo-slot field">
                         <label for="photo_<?= $n ?>">Photo <?= $n ?></label>
                         <?= AdminForm::imageInput('photo_' . $n, 'photo_' . $n, PRJ_PHOTO_CROP, (string)($ph['path'] ?? ''), 'remove[photo][' . $n . ']', 'Photo ' . $n) ?>
                         <input type="text" name="photo_alt[<?= $n ?>]" value="<?= e((string)($ph['alt'] ?? '')) ?>" maxlength="250" placeholder="Image description (alt text)" aria-label="Photo <?= $n ?> description">
@@ -251,7 +259,7 @@ prj_nav($id ? 'prj:all' : 'prj:new');
                 <div data-repeater>
                     <ul class="rep" data-repeater-list>
                         <?php foreach ($faqRows as $k => $f): ?>
-                        <li class="rep__row rep__row--stack" data-repeater-row>
+                        <li class="rep__row rep__row--stack field" data-repeater-row>
                             <input type="text" name="faqs[<?= (int)$k ?>][q]" value="<?= e($f['q']) ?>" maxlength="300" placeholder="Question" aria-label="Question">
                             <textarea name="faqs[<?= (int)$k ?>][a]" rows="3" maxlength="3000" placeholder="Answer" aria-label="Answer"><?= e($f['a']) ?></textarea>
                             <button type="button" class="adm-link" data-repeater-remove>Remove</button>
@@ -259,7 +267,7 @@ prj_nav($id ? 'prj:all' : 'prj:new');
                         <?php endforeach; ?>
                     </ul>
                     <template data-repeater-template>
-                        <li class="rep__row rep__row--stack" data-repeater-row>
+                        <li class="rep__row rep__row--stack field" data-repeater-row>
                             <input type="text" name="faqs[__KEY__][q]" maxlength="300" placeholder="Question" aria-label="Question">
                             <textarea name="faqs[__KEY__][a]" rows="3" maxlength="3000" placeholder="Answer" aria-label="Answer"></textarea>
                             <button type="button" class="adm-link" data-repeater-remove>Remove</button>
@@ -268,24 +276,6 @@ prj_nav($id ? 'prj:all' : 'prj:new');
                     <button type="button" class="adm-btn adm-btn--sm adm-btn--ghost" data-repeater-add>+ Add question</button>
                 </div>
             </section>
-        </div>
-
-        <div>
-            <section class="adm-card">
-                <h2>Publishing</h2>
-                <div class="field"><label for="f_status">Status</label><?= p_select('status', ProjectRepository::STATUSES, $p['status'], '') ?></div>
-                <?= p_field('Order', p_input('sort_order', $p['sort_order'], ['type' => 'number', 'placeholder' => 'Last']), 'Lower numbers come first. You can also drag projects in the list.', 'f_sort_order') ?>
-            </section>
-            <?php if ($id && $p['status'] === 'published'): ?>
-            <section class="adm-card">
-                <h2>On the website</h2>
-                <p class="small"><a href="<?= e(url('projects/')) ?>" target="_blank" rel="noopener">Projects page ↗</a></p>
-                <p class="small"><a href="<?= e(ProjectRepository::url($p['slug'])) ?>" target="_blank" rel="noopener">Project page ↗</a></p>
-                <?php if ($chosen): ?><p class="small"><a href="<?= e(listing_url('store', ['project' => $p['slug']])) ?>" target="_blank" rel="noopener">This project’s products ↗</a></p><?php endif; ?>
-            </section>
-            <?php endif; ?>
-        </div>
-    </div>
     <div class="adm-actions adm-actions--sticky">
         <button class="adm-btn" type="submit"><?= $id ? 'Save project' : 'Add project' ?></button>
         <a class="adm-link" href="./">Back to projects</a>
