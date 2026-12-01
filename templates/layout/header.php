@@ -69,6 +69,20 @@ $megaTrees = static function (): array {
                 </button>
             </div>
 
+            <?php
+            // On the homepage the "Home" menu link is left out; inner pages show it.
+            $basePath = trim((string)parse_url(BASE_URL . '/', PHP_URL_PATH), '/');   // '' or e.g. 'site' in a sub-folder
+            $homePath = static function (string $u) use ($basePath): ?string {
+                $u = trim($u);
+                if ($u === '' || $u[0] === '#') return null;                   // empty / anchor = not a page link
+                $path = (string)(preg_match('#^https?://#i', $u) ? parse_url($u, PHP_URL_PATH) : strtok($u, '?#'));
+                if ($path === '' || $path[0] !== '/') $path = '/' . $basePath . '/' . $path; // relative links are from the site root
+                $path = (string)preg_replace('#/\.(?=/|$)#', '', '/' . trim($path, '/'));   // "./" = this folder
+                return trim((string)preg_replace('#/index\.php$#i', '', $path), '/');
+            };
+            if ($homePath((string)($_SERVER['REQUEST_URI'] ?? '/')) === $basePath) {
+                $navItems = array_values(array_filter($navItems, static fn($it) => $homePath((string)($it['data']['url'] ?? '')) !== $basePath));
+            } ?>
             <?php if ($navItems): ?>
             <nav class="main-nav" id="main-nav" aria-label="Main">
                 <ul class="main-nav__list">
