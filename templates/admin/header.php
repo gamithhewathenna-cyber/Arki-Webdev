@@ -25,6 +25,8 @@
         <small>Content Manager</small>
     </a>
     <nav class="adm-nav" aria-label="CMS">
+        <?php /* Menu items follow the user's role (Auth::can) – the pages themselves check it too (admin/_init.php). */ ?>
+        <?php if (Auth::can('content')): ?>
         <p class="adm-nav__label" id="nav-content">Website Content</p>
         <div role="group" aria-labelledby="nav-content">
         <?php /* One menu entry per page in app/schema/pages.php (Homepage, Work Page, … then Header & Footer). */
@@ -35,6 +37,7 @@
                 $pKey === 'home' ? 'home' : ($pKey === 'global' ? 'layout' : 'page'));
         } ?>
         </div>
+        <?php endif; ?>
 
         <?php /* Products module */
         $pOpen = str_starts_with((string)$active, 'p:') || $active === 'shop';
@@ -44,7 +47,7 @@
         }
         $pLinks['p:families']  = ['Product Families', 'admin/products/families.php'];
         $pLinks['p:inventory'] = ['Inventory Management', 'admin/products/inventory.php'];
-        $pLinks['shop']        = ['Storefront Settings', 'admin/?page=shop']; ?>
+        if (Auth::can('content')) $pLinks['shop'] = ['Storefront Settings', 'admin/?page=shop']; ?>
         <p class="adm-nav__label" id="nav-catalogue">Catalogue</p>
         <div role="group" aria-labelledby="nav-catalogue">
             <a class="adm-nav__link<?= $pOpen ? ' is-active' : '' ?>" href="<?= e(url('admin/products/')) ?>"<?= $pOpen ? ' aria-current="page"' : '' ?>>
@@ -60,14 +63,19 @@
             </a>
         </div>
 
+        <?php if (Auth::can('content') || Auth::can('people')): ?>
         <p class="adm-nav__label" id="nav-marketing">Marketing</p>
         <div role="group" aria-labelledby="nav-marketing">
+            <?php if (Auth::can('content')): ?>
             <?= $navLink('topbar', 'Notification Bar', 'admin/?page=topbar', 'bell') ?>
             <?= $navLink('popup', 'Promo Popup', 'admin/?page=popup', 'megaphone') ?>
-            <?= $navLink('subscribers', 'Subscribers', 'admin/subscribers.php', 'mail') ?>
+            <?php endif; ?>
+            <?php if (Auth::can('people')): ?><?= $navLink('subscribers', 'Subscribers', 'admin/subscribers.php', 'mail') ?><?php endif; ?>
         </div>
+        <?php endif; ?>
 
-        <?php $newEnquiries = 0;
+        <?php if (Auth::can('inbox')):
+        $newEnquiries = 0;
         try { $newEnquiries = (int)Database::value("SELECT COUNT(*) FROM enquiries WHERE status = 'new'"); } catch (Throwable $e) { /* table not created yet */ } ?>
         <p class="adm-nav__label" id="nav-inbox">Inbox</p>
         <div role="group" aria-labelledby="nav-inbox">
@@ -76,8 +84,10 @@
                 <?php if ($newEnquiries): ?><em class="adm-nav__count" title="<?= $newEnquiries ?> new"><?= $newEnquiries ?></em><?php endif; ?>
             </a>
         </div>
+        <?php endif; ?>
 
-        <?php $pendingAgents = 0;
+        <?php if (Auth::can('people')):
+        $pendingAgents = 0;
         try { $pendingAgents = (int)Database::value("SELECT COUNT(*) FROM users WHERE account_type = 'agent' AND status = 'pending'"); } catch (Throwable $e) { /* table not created yet */ } ?>
         <p class="adm-nav__label" id="nav-accounts">Accounts</p>
         <div role="group" aria-labelledby="nav-accounts">
@@ -87,18 +97,23 @@
                 <?php if ($pendingAgents): ?><em class="adm-nav__count" title="<?= $pendingAgents ?> waiting for approval"><?= $pendingAgents ?></em><?php endif; ?>
             </a>
         </div>
+        <?php endif; ?>
 
-        <p class="adm-nav__label" id="nav-system">System Management</p>
+        <p class="adm-nav__label" id="nav-system"><?= Auth::can('system') ? 'System Management' : 'My Account' ?></p>
         <div role="group" aria-labelledby="nav-system">
+            <?php if (Auth::can('system')): ?>
             <?= $navLink('settings', 'Website Settings', 'admin/settings.php', 'settings') ?>
-            <?= $navLink('users', 'Administrators', 'admin/users.php', 'users') ?>
+            <?= $navLink('users', 'Users & Roles', 'admin/users.php', 'users') ?>
+            <?php else: ?>
+            <?= $navLink('users', 'My Password', 'admin/users.php', 'users') ?>
+            <?php endif; ?>
         </div>
     </nav>
     <div class="adm-side__foot">
         <a class="adm-side__site" href="<?= e(url()) ?>" target="_blank" rel="noopener"><?= admin_icon('external') ?><span>View website</span></a>
         <div class="adm-user">
             <span class="adm-user__avatar" aria-hidden="true"><?= e(strtoupper(mb_substr((string)($user['display_name'] ?: $user['username']), 0, 1))) ?></span>
-            <span class="adm-user__name"><?= e($user['display_name'] ?: $user['username']) ?><small>Administrator</small></span>
+            <span class="adm-user__name"><?= e($user['display_name'] ?: $user['username']) ?><small><?= e(Auth::ROLES[$user['role'] ?? ''] ?? 'User') ?></small></span>
             <form method="post" action="<?= e(url('admin/logout.php')) ?>">
                 <?= csrf_field() ?>
                 <button class="adm-user__out" type="submit" title="Log out" aria-label="Log out"><?= admin_icon('logout') ?></button>
@@ -133,7 +148,7 @@
     </details>
     <?= $topLink('p:families') ?>
     <?= $topLink('p:inventory') ?>
-    <?= $topLink('shop') ?>
+    <?= isset($pLinks['shop']) ? $topLink('shop') : '' /* Storefront Settings: content roles only */ ?>
 </nav>
 <?php endif; ?>
 <?php foreach (take_flashes() as $f): ?>

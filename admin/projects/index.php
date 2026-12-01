@@ -10,6 +10,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $id = (int)($_POST['id'] ?? 0);
     $row = Database::one('SELECT name, image FROM projects WHERE id = ?', [$id]);
     if ($row && ($_POST['do'] ?? '') === 'delete') {
+        admin_require('delete'); // not for Uploaders
         $files = array_filter([$row['image'], ProjectRepository::details($id)['hero_image'] ?? null]);
         foreach (ProjectRepository::images($id) as $img) $files[] = $img['path'];
         Database::run('DELETE FROM project_products WHERE project_id = ?', [$id]);
@@ -95,7 +96,9 @@ prj_nav('prj:all');
                     <form method="post" class="adm-inline">
                         <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
                         <button class="adm-btn adm-btn--sm adm-btn--ghost" type="submit" name="do" value="toggle"><?= $r['status'] === 'published' ? 'Hide' : 'Publish' ?></button>
+<?php if (Auth::can('delete')): /* Uploaders cannot delete */ ?>
                         <button class="adm-btn adm-btn--sm adm-btn--danger" type="submit" name="do" value="delete" data-confirm-click="Delete the project “<?= e($r['name']) ?>”? This can’t be undone.">Delete</button>
+<?php endif; ?>
                     </form>
                 </td>
             </tr>

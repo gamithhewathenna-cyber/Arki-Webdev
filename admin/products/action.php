@@ -61,6 +61,7 @@ if (!empty($_POST['single']) && preg_match('/^(duplicate|delete):(\d+)$/', (stri
             redirect(url('admin/products/edit.php?id=' . $new));
         }
     } else {
+        admin_require('delete'); // not for Uploaders
         ProductRepository::delete($pid);
         flash('success', 'Product deleted.');
     }
@@ -88,6 +89,7 @@ if (isset($set[$action])) {
 } elseif (in_array($action, ['unwork', 'unlearn'], true)) {
     Database::run("DELETE FROM product_storefronts WHERE storefront = ? AND product_id IN ($in)", [substr($action, 2)]);
 } elseif ($action === 'delete') {
+    admin_require('delete'); // not for Uploaders
     foreach ($ids as $pid) ProductRepository::delete($pid);
 } else {
     flash('error', 'Unknown action.');

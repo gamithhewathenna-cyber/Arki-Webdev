@@ -507,3 +507,13 @@ body.crop-open { overflow:hidden; }
 .rep__row--stack.field { margin: 0; border-bottom: 1px solid var(--line); }
 @media (max-width: 1100px) { .adm-cols--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .adm-cols--2, .adm-cols--3, .adm-cols--4 { grid-template-columns: 1fr; } }
+
+/* Users & Roles */
+.adm-pill--role-admin { background: #111; color: #fff; }
+.adm-pill--role-editor { background: #e7dcc6; color: #4a3b1f; }
+.adm-pill--role-uploader { background: #dfe8e3; color: #24443a; }
+.adm-role-form select { padding: 6px 30px 6px 10px; font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.adm-roles { display: grid; gap: 12px; margin: 0; }
+.adm-roles > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; align-items: center; }
+.adm-roles dd { margin: 0; font-size: 13px; color: var(--muted, #666); }
+@media (max-width: 700px) { .adm-roles > div { grid-template-columns: 1fr; gap: 4px; } }

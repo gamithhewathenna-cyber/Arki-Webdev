@@ -14,6 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $errors = [];
 
     if (($_POST['do'] ?? '') === 'delete') {
+        admin_require('delete'); // not for Uploaders
         $id = (int)($_POST['id'] ?? 0);
         $row = Database::one('SELECT name FROM project_categories WHERE id = ?', [$id]);
         if ($row) {
@@ -84,10 +85,12 @@ prj_nav('prj:cat');
                     <td class="col-status"><span class="adm-pill<?= $c['is_active'] ? ' adm-pill--published' : '' ?>"><?= $c['is_active'] ? 'Active' : 'Inactive' ?></span></td>
                     <td class="col-actions">
                         <a class="adm-btn adm-btn--sm adm-btn--ghost" href="<?= e($self . '?edit=' . (int)$c['id']) ?>">Edit</a>
+<?php if (Auth::can('delete')): /* Uploaders cannot delete */ ?>
                         <form method="post" action="<?= e($self) ?>" class="adm-inline">
                             <?= csrf_field() ?><input type="hidden" name="do" value="delete"><input type="hidden" name="id" value="<?= (int)$c['id'] ?>">
                             <button class="adm-btn adm-btn--sm adm-btn--danger" type="submit" data-confirm-click="Delete the category “<?= e($c['name']) ?>”? Its projects stay, without a category.">Delete</button>
                         </form>
+<?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

@@ -110,6 +110,19 @@ final class Migrations
                 }
             },
 
+            // CMS user roles: Administrator / Content Editor / Uploader (app/schema/roles_db.php).
+            // (Checked in PHP rather than with PREPARE/EXECUTE: a leftover "SELECT 1" result
+            //  would block every later query on the same connection.)
+            '2026-12-01-user-roles' => static function (): void {
+                $has = (int)Database::value(
+                    "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'admin_users' AND COLUMN_NAME = 'role'"
+                );
+                if (!$has) {
+                    Database::pdo()->exec("ALTER TABLE `admin_users` ADD COLUMN `role` varchar(20) NOT NULL DEFAULT 'admin' AFTER `display_name`");
+                }
+                Database::run("UPDATE admin_users SET role = 'admin' WHERE role IS NULL OR role NOT IN ('admin', 'editor', 'uploader')");
+            },
+
             // Project detail pages: hero, facts, FAQs, gallery (app/schema/project_details_db.php).
             '2026-11-30-project-details' => static function (): void {
                 foreach (self::statements((string)require APP_PATH . '/schema/project_details_db.php') as $sql) {

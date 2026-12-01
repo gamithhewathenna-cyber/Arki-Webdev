@@ -30,6 +30,7 @@ function prj_nav(string $active): void
         'prj:cat' => ['Project Categories', 'admin/projects/categories.php'],
         'prj:page' => ['Projects Page Texts', 'admin/?page=projects'],
     ];
+    if (!Auth::can('content')) unset($links['prj:page']); // page texts are website content
     echo '<nav class="adm-topnav" aria-label="Projects menu">';
     foreach ($links as $k => [$label, $href]) {
         $on = $k === $active;

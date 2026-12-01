@@ -72,7 +72,9 @@ admin_header('All Products', 'p:all');
                 <option value="unwork">Remove from Work</option>
                 <option value="learn">Add to Learn</option>
                 <option value="unlearn">Remove from Learn</option>
+<?php if (Auth::can('delete')): /* Uploaders cannot delete */ ?>
                 <option value="delete">Delete</option>
+<?php endif; ?>
             </select>
             <button class="adm-btn adm-btn--sm adm-btn--ghost" type="submit" data-bulk-apply>Apply</button>
         </div>
@@ -113,7 +115,9 @@ admin_header('All Products', 'p:all');
                 <td class="col-actions">
                     <a class="adm-btn adm-btn--sm" href="edit.php?id=<?= (int)$r['id'] ?>">Edit</a>
                     <button class="adm-btn adm-btn--sm adm-btn--ghost" type="submit" name="single" value="duplicate:<?= (int)$r['id'] ?>" formnovalidate title="Duplicate">Copy</button>
+<?php if (Auth::can('delete')): /* Uploaders cannot delete */ ?>
                     <button class="adm-btn adm-btn--sm adm-btn--danger" type="submit" name="single" value="delete:<?= (int)$r['id'] ?>" data-confirm-click="Delete “<?= e($r['name']) ?>”? This cannot be undone.">Delete</button>
+<?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>

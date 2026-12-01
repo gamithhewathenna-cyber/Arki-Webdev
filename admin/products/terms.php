@@ -29,6 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $errors = [];
 
     if (!empty($_POST['delete'])) {
+        admin_require('delete'); // not for Uploaders
         $t = Catalog::term((int)$_POST['delete']);
         if ($t && $t['taxonomy'] === $tax) {
             Catalog::deleteTerm((int)$t['id']);
@@ -151,8 +152,10 @@ admin_header($def['label'], 'p:' . $tax);
                     <td class="col-status"><span class="adm-pill<?= $t['is_active'] ? ' adm-pill--published' : '' ?>"><?= $t['is_active'] ? 'Active' : 'Inactive' ?></span></td>
                     <td class="col-actions">
                         <a class="adm-btn adm-btn--sm" href="<?= e($self . '&edit=' . (int)$t['id']) ?>">Edit</a>
+<?php if (Auth::can('delete')): /* Uploaders cannot delete */ ?>
                         <button class="adm-btn adm-btn--sm adm-btn--danger" type="submit" form="term-delete-form" name="delete" value="<?= (int)$t['id'] ?>"
                             data-confirm-click="Delete “<?= e($t['name']) ?>”?<?= ($usage[$t['id']] ?? 0) ? ' It is removed from ' . (int)$usage[$t['id']] . ' product(s).' : '' ?>">Delete</button>
+<?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

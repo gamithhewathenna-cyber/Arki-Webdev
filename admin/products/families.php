@@ -14,6 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $errors = [];
 
     if (!empty($_POST['delete'])) {
+        admin_require('delete'); // not for Uploaders
         $f = Catalog::family((int)$_POST['delete']);
         if ($f) {
             Database::run('UPDATE products SET family_id = NULL WHERE family_id = ?', [$f['id']]);
@@ -135,7 +136,9 @@ admin_header('Product Families', 'p:families');
                     <td class="col-status"><span class="adm-pill<?= $f['is_active'] ? ' adm-pill--published' : '' ?>"><?= $f['is_active'] ? 'Visible' : 'Hidden' ?></span></td>
                     <td class="col-actions">
                         <a class="adm-btn adm-btn--sm" href="<?= e($self . '?edit=' . (int)$f['id']) ?>">Edit</a>
+<?php if (Auth::can('delete')): /* Uploaders cannot delete */ ?>
                         <button class="adm-btn adm-btn--sm adm-btn--danger" type="submit" form="family-delete-form" name="delete" value="<?= (int)$f['id'] ?>" data-confirm-click="Delete “<?= e($f['name']) ?>”? Its products are kept.">Delete</button>
+<?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

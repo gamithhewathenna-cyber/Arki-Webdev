@@ -19,6 +19,46 @@ header('X-Frame-Options: DENY');
 
 $ADMIN = defined('ADMIN_PUBLIC') ? Auth::user() : Auth::require();
 
+/** "No access" page for a part of the CMS the user's role doesn't include. */
+function admin_forbidden(): void
+{
+    http_response_code(403);
+    $role = Auth::ROLES[Auth::user()['role'] ?? ''] ?? 'your role';
+    admin_header('No access');
+    echo '<header class="adm-head"><div><h1>No access</h1><p class="muted">This part of the CMS isn’t included in the <strong>'
+        . e($role) . '</strong> role. Ask an administrator if you need it.</p></div></header>';
+    admin_footer();
+    exit;
+}
+
+/** Stop unless the signed-in user may do this (see Auth::CAN). */
+function admin_require(string $capability): void
+{
+    if (!Auth::can($capability)) {
+        admin_forbidden();
+    }
+}
+
+// Role check for every CMS page. Pages not listed here are for Administrators only.
+if (!defined('ADMIN_PUBLIC') && $ADMIN) {
+    $adminDir = str_replace('\\', '/', (string)realpath(__DIR__));
+    $script = ltrim(substr(str_replace('\\', '/', (string)realpath((string)($_SERVER['SCRIPT_FILENAME'] ?? ''))), strlen($adminDir)), '/');
+    $need = match (true) {
+        str_starts_with($script, 'products/'), str_starts_with($script, 'projects/') => 'catalog',
+        in_array($script, ['index.php', 'section.php', 'item.php', 'action.php'], true) => 'content',
+        $script === 'enquiries.php' => 'inbox',
+        in_array($script, ['accounts.php', 'account-edit.php', 'subscribers.php'], true) => 'people',
+        in_array($script, ['users.php', 'logout.php'], true) => null, // everyone (own password); users.php checks the rest itself
+        default => 'system',
+    };
+    if ($need !== null && !Auth::can($need)) {
+        if ($script === 'index.php' && Auth::can('catalog')) {
+            redirect(url('admin/products/')); // Uploaders start at Products
+        }
+        admin_forbidden();
+    }
+}
+
 /**
  * The website logo (Header & Footer → Header) for the CMS.
  * $onDark: use the white version, or turn the normal logo white with CSS.
