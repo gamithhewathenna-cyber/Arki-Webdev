@@ -1678,3 +1678,6 @@ a.promo__media:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
     .project-gallery__item--wide { aspect-ratio: 16 / 9; }
     .project-gallery__item:last-child:not(.project-gallery__item--wide) { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
 }
+
+/* Team row gliding on its own (main.js) – no snapping while it moves */
+.team-track.is-auto { scroll-snap-type: none; scroll-behavior: auto; }

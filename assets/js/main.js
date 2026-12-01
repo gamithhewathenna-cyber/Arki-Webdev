@@ -153,6 +153,54 @@
         }
     }
 
+    /* About page – team row glides slowly sideways on its own ("live"), back and forth ---- */
+    document.querySelectorAll('[data-team]').forEach(function (track) {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var SPEED = 0.025;            // pixels per millisecond (≈ 25 px a second)
+        var dir = 1, pos = track.scrollLeft, last = 0, visible = false, holdUntil = 0, hovering = false, running = false;
+        var hold = function (ms) { holdUntil = Math.max(holdUntil, performance.now() + ms); };
+        var step = function (now) {
+            running = false;
+            if (!visible) return;
+            var max = track.scrollWidth - track.clientWidth;
+            var dt = last ? Math.min(now - last, 64) : 0;
+            last = now;
+            if (max > 2 && !hovering && now >= holdUntil) {
+                if (Math.abs(track.scrollLeft - pos) > 2) pos = track.scrollLeft;   // someone scrolled by hand
+                pos += dir * SPEED * dt;
+                if (pos >= max) { pos = max; dir = -1; hold(1500); }              // short pause at each end
+                else if (pos <= 0) { pos = 0; dir = 1; hold(1500); }
+                track.scrollLeft = pos;
+            } else {
+                pos = track.scrollLeft;
+            }
+            running = true;
+            window.requestAnimationFrame(step);
+        };
+        var start = function () { if (!running && visible) { running = true; last = 0; window.requestAnimationFrame(step); } };
+        track.classList.add('is-auto');                                          // no snapping while it glides
+        track.addEventListener('mouseenter', function () { hovering = true; });
+        track.addEventListener('mouseleave', function () { hovering = false; hold(600); });
+        track.addEventListener('focusin', function () { hovering = true; });
+        track.addEventListener('focusout', function () { hovering = false; hold(600); });
+        ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) {
+            track.addEventListener(ev, function () { hold(4000); }, { passive: true });
+        });
+        var box = track.closest('[data-slider]');
+        if (box) box.querySelectorAll('[data-slider-prev], [data-slider-next]').forEach(function (b) {
+            b.addEventListener('click', function () { hold(5000); });          // let the arrow click finish
+        });
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                visible = entries[0].isIntersecting;
+                if (visible) start();
+            }).observe(track);
+        } else {
+            visible = true;
+            start();
+        }
+    });
+
     /* About page – team cards: the selected card shows the person's details ---- */
     document.querySelectorAll('[data-team]').forEach(function (team) {
         var cards = team.querySelectorAll('[data-team-card]');
