@@ -1384,11 +1384,15 @@ html { scroll-padding-top: calc(var(--stuck-h, 0px) + 16px); }
 /* details panel of the selected card */
 .team-card__panel {
     position: absolute; inset: 0; display: flex; flex-direction: column;
-    padding: clamp(18px, 1.6vw, 30px); background: var(--c-ink); color: #fff;
+    padding: clamp(18px, 1.6vw, 30px); color: #fff;
+    /* see-through: the person stays visible behind the details (darker at the top and bottom where the text sits) */
+    background: linear-gradient(180deg, rgba(12, 12, 12, .82) 0%, rgba(12, 12, 12, .6) 42%, rgba(12, 12, 12, .45) 70%, rgba(12, 12, 12, .72) 100%);
+    -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
     opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s;
 }
 .team-card__panel .team-card__role { color: var(--c-gold); }
-.team-card__bio { margin-top: clamp(14px, 1.4vw, 26px); font-size: var(--fs-xs); line-height: 1.6; color: rgba(255, 255, 255, .62); overflow: auto; }
+.team-card__bio { margin-top: clamp(14px, 1.4vw, 26px); font-size: var(--fs-xs); line-height: 1.6; color: rgba(255, 255, 255, .9); overflow: auto; }
+.team-card__panel .team-card__name, .team-card__panel .team-card__role, .team-card__bio { text-shadow: 0 1px 8px rgba(0, 0, 0, .45); }   /* readable over the photo */
 .team-card__bio p { margin: 0 0 .6em; }
 .team-card__social { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; }
 .team-card__social a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; transition: background-color .2s, color .2s; }
