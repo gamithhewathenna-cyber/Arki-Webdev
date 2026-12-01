@@ -4,7 +4,22 @@
  * @var array $p project (ProjectRepository::detail)  @var array $labels Projects Page texts  @var array|null $cta
  */
 $t = static fn(string $k, string $default) => trim((string)($labels[$k] ?? '')) ?: $default;
-$paras = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', (string)$p['summary']))));
+// Description: rich text from the editor (Word paste), or older plain text with blank lines between paragraphs
+$summary = (string)$p['summary'];
+$desc = preg_match('/<(p|br|ul|ol|h3|h4|strong|em)\b/i', $summary) ? HtmlSanitizer::clean($summary) : paragraphs($summary);
+if ($p['intro'] !== '') $desc = '<p>' . nl2br(e($p['intro']), false) . '</p>' . $desc; // older projects with a separate intro
+// Facts: always Client, Location, Sector, Scope, Completed (Location / Sector fall back to the card details)
+$given = [];
+foreach ($p['facts'] as [$label, $values]) $given[mb_strtolower($label)] = $values;
+$facts = [];
+foreach (['Client', 'Location', 'Sector', 'Scope', 'Completed'] as $label) {
+    $values = $given[mb_strtolower($label)] ?? [];
+    if (!$values && $label === 'Location' && !empty($p['location'])) $values = [(string)$p['location']];
+    if (!$values && $label === 'Sector' && !empty($p['category_name'])) $values = [(string)$p['category_name']];
+    if ($values) $facts[] = [$label, $values];
+}
+// Gallery: the heading image wide on top, then the 3 photos
+$photos = array_slice($p['images'], 0, 3);
 ?>
 <section class="project-hero">
     <div class="project-hero__bg"><?= picture($p['hero_image'], (string)(($p['image_alt'] ?? '') ?: $p['name']), ['eager' => true]) ?></div>
@@ -13,22 +28,18 @@ $paras = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', (str
         <p class="project-hero__eyebrow"><?= e(implode(' · ', array_filter([(string)$p['eyebrow'], (string)$p['location']]))) ?></p>
         <?php endif; ?>
         <h1 class="project-hero__title"><?= lines($p['hero_title']) ?></h1>
-        <?php if ($p['hero_text'] !== ''): ?><p class="project-hero__text"><?= e($p['hero_text']) ?></p><?php endif; ?>
     </div>
 </section>
 
-<?php if ($p['intro'] !== '' || $paras || $p['facts'] || $p['product_count']): ?>
+<?php if ($desc !== '' || $facts || $p['product_count']): ?>
 <section class="section project-about">
     <div class="container project-about__inner">
-        <div class="project-about__text">
-            <?php if ($p['intro'] !== ''): ?><p class="project-about__lead"><?= nl2br(e($p['intro']), false) ?></p><?php endif; ?>
-            <?php foreach ($paras as $para): ?><p><?= nl2br(e($para), false) ?></p><?php endforeach; ?>
-        </div>
-        <?php if ($p['facts'] || $p['product_count']): ?>
+        <div class="project-about__text"><?= $desc /* cleaned HTML */ ?></div>
+        <?php if ($facts || $p['product_count']): ?>
         <aside class="project-facts" aria-label="Project details">
-            <?php if ($p['facts']): ?>
+            <?php if ($facts): ?>
             <dl class="project-facts__list">
-                <?php foreach ($p['facts'] as [$label, $values]): ?>
+                <?php foreach ($facts as [$label, $values]): ?>
                 <div class="project-facts__row">
                     <dt><?= e($label) ?></dt>
                     <dd><?php if (count($values) > 1): ?><ul><?php foreach ($values as $v): ?><li><?= e($v) ?></li><?php endforeach; ?></ul><?php else: ?><?= e($values[0] ?? '') ?><?php endif; ?></dd>
@@ -45,11 +56,12 @@ $paras = array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', (str
 </section>
 <?php endif; ?>
 
-<?php if ($p['images']): ?>
+<?php if ($photos): ?>
 <section class="project-gallery" aria-label="Project photos">
     <div class="container">
         <ul class="project-gallery__grid">
-            <?php foreach ($p['images'] as $img): ?>
+            <li class="project-gallery__item project-gallery__item--wide media"><?= picture($p['hero_image'], (string)(($p['image_alt'] ?? '') ?: $p['name'])) ?></li>
+            <?php foreach ($photos as $img): ?>
             <li class="project-gallery__item media"><?= picture($img['path'], (string)(($img['alt'] ?? '') ?: $p['name'])) ?></li>
             <?php endforeach; ?>
         </ul>

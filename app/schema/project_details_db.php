@@ -49,15 +49,14 @@ SET `summary` = 'We began with workshops to understand how the team spends its d
 WHERE (`summary` IS NULL OR `summary` = '')
   AND `slug` IN ('xyz-headquarters', 'harbour-studio', 'riverside-offices', 'northside-grammar', 'collective-hub', 'laneway-cafe', 'westfield-campus', 'wellness-clinic', 'bayview-boutique-hotel');
 
--- Four gallery photos for each demo project (only projects without photos yet)
+-- Three photos for each demo project (only projects without photos yet)
 INSERT INTO `project_images` (`project_id`, `path`, `alt`, `sort_order`)
 SELECT p.`id`, g.`path`, g.`alt`, g.`n`
 FROM `projects` p
 JOIN (
-          SELECT 1 AS n, 'uploads/demo/proj-1.jpg' AS path, 'Lounge with leather sofa beside tall windows' AS alt
-    UNION ALL SELECT 2, 'uploads/demo/gal-1.jpg', 'Lounge area with sofa and ottomans'
-    UNION ALL SELECT 3, 'uploads/demo/gal-4.jpg', 'Sofa and coffee table'
-    UNION ALL SELECT 4, 'uploads/demo/gal-5.jpg', 'Lounge chair in a quiet corner'
+          SELECT 1 AS n, 'uploads/demo/gal-1.jpg' AS path, 'Lounge area with sofa and ottomans' AS alt
+    UNION ALL SELECT 2, 'uploads/demo/gal-4.jpg', 'Sofa and coffee table'
+    UNION ALL SELECT 3, 'uploads/demo/gal-5.jpg', 'Lounge chair in a quiet corner'
 ) g
 WHERE p.`slug` IN ('xyz-headquarters', 'harbour-studio', 'riverside-offices', 'northside-grammar', 'collective-hub', 'laneway-cafe', 'westfield-campus', 'wellness-clinic', 'bayview-boutique-hotel')
   AND NOT EXISTS (SELECT 1 FROM `project_images` x WHERE x.`project_id` = p.`id`);

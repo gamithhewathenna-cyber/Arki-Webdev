@@ -480,3 +480,10 @@ body.crop-open { overflow:hidden; }
 .rep__row--stack { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: stretch; padding: 14px 0; }
 .rep__row--stack input, .rep__row--stack textarea { width: 100%; }
 .rep__row--stack .adm-link { justify-self: start; }
+
+/* Projects → Edit: the 3 photo slots side by side */
+.adm-photo-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.adm-photo-slot { display: grid; gap: 8px; align-content: start; }
+.adm-photo-slot > label { font-weight: 500; font-size: 13px; }
+.adm-photo-slot input[type=text] { width: 100%; }
+@media (max-width: 900px) { .adm-photo-slots { grid-template-columns: 1fr; } }

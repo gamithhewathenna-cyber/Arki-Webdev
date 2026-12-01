@@ -609,6 +609,40 @@
         if (/^#[0-9a-f]{3,6}$/i.test(s.dataset.hex)) s.style.backgroundColor = s.dataset.hex;
     });
 
+    // Pasted HTML → only simple, safe formatting (used by the rich-text editor below).
+    var cleanPaste = function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html'); // parsing only – nothing runs
+        var out = document.createElement('div');
+        var map = { b: 'strong', strong: 'strong', i: 'em', em: 'em', u: 'u', p: 'p', div: 'p', br: 'br', ul: 'ul', ol: 'ol', li: 'li',
+                    h1: 'h3', h2: 'h3', h3: 'h3', h4: 'h4', h5: 'h4', h6: 'h4', a: 'a', blockquote: 'blockquote' };
+        var skip = ['style', 'script', 'meta', 'link', 'title', 'xml', 'head', 'img', 'svg', 'iframe', 'object'];
+        var walk = function (node, parent) {
+            Array.prototype.forEach.call(node.childNodes, function (n) {
+                if (n.nodeType === 3) { parent.appendChild(document.createTextNode(n.nodeValue.replace(/[\s ]+/g, ' '))); return; }
+                if (n.nodeType !== 1) return;
+                var tag = n.tagName.toLowerCase();
+                var style = (n.getAttribute('style') || '').toLowerCase();
+                if (skip.indexOf(tag) !== -1 || tag.indexOf(':') !== -1 || /mso-list:\s*ignore/.test(style)) return; // Word extras (o:p, list bullets …)
+                var t = map[tag];
+                if ((tag === 'b' || tag === 'strong') && /font-weight:\s*(normal|400)/.test(style)) t = null; // Google Docs wrapper
+                if (t === 'a') {
+                    var href = n.getAttribute('href') || '';
+                    if (!/^(https?:|mailto:|tel:|\/)/i.test(href)) t = null;
+                }
+                if (!t) { walk(n, parent); return; }            // unwrap: keep the text, lose the tag
+                var el = document.createElement(t);
+                if (t === 'a') el.setAttribute('href', n.getAttribute('href'));
+                if (t !== 'br') walk(n, el);
+                parent.appendChild(el);
+            });
+        };
+        walk(doc.body, out);
+        Array.prototype.forEach.call(out.querySelectorAll('p, h3, h4, li'), function (b) {
+            if (!b.textContent.trim()) b.remove();                 // empty paragraphs from Word
+        });
+        return out.innerHTML;
+    };
+
     // ---- Simple rich-text editor (bold, italic, headings, lists, links) ----
     document.querySelectorAll('textarea[data-richtext]').forEach(function (ta) {
         var wrap = document.createElement('div');
@@ -656,10 +690,21 @@
         };
         area.addEventListener('input', sync);
         area.addEventListener('paste', function (e) {
-            // Paste as plain text to keep the description clean.
+            // Copy-paste from Word / Google Docs / web pages: keep paragraphs, bold, italic,
+            // underline, lists, headings and links – drop fonts, colours, sizes and other clutter.
+            // (The server cleans the HTML again before saving.)
             e.preventDefault();
-            var text = (e.clipboardData || window.clipboardData).getData('text/plain');
-            document.execCommand('insertText', false, text);
+            var cd = e.clipboardData || window.clipboardData;
+            var html = cd.getData('text/html');
+            if (html) {
+                document.execCommand('insertHTML', false, cleanPaste(html));
+            } else {
+                var text = cd.getData('text/plain').replace(/\r\n?/g, '\n').trim();
+                var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+                var paras = text.split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; });
+                document.execCommand('insertHTML', false, paras.join(''));
+            }
+            sync();
         });
         try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (err) { /* ignore */ }
         wrap.appendChild(bar);

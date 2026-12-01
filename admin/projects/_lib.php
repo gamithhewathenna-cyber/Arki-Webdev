@@ -16,11 +16,10 @@ require dirname(__DIR__) . '/products/_lib.php';
 const PRJ_CROP = ['w' => 870, 'h' => 1000];
 /** Project page: wide hero photo at the top. */
 const PRJ_HERO_CROP = ['w' => 2400, 'h' => 1100];
-/** Project page gallery: repeats one wide photo, then three squares. */
-const PRJ_GALLERY_CROP = ['presets' => [
-    ['Wide – full row (photos 1, 5, 9 …)', 2000, 700],
-    ['Square – row of three', 1000, 1000],
-]];
+/** Project page: the 3 square photos under the wide heading image. */
+const PRJ_PHOTO_CROP = ['w' => 1000, 'h' => 1000];
+/** Project page facts box – always these five, in this order. */
+const PRJ_FACTS = ['client' => 'Client', 'location' => 'Location', 'sector' => 'Sector', 'scope' => 'Scope', 'completed' => 'Completed'];
 
 /** Horizontal menu across the top of every Projects screen. */
 function prj_nav(string $active): void

@@ -46,7 +46,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         'category'  => $catId ?: null,
         'image'     => $image,
         'image_alt' => p_str('image_alt', 255) ?: null,
-        'summary'   => p_str('summary', 5000) ?: null,
+        'summary'   => HtmlSanitizer::clean(p_str('summary', 100000)) ?: null,   // description (rich text – Word paste)
         'status'    => $status,
         'order'     => max(0, min(99999, (int)($_POST['sort_order'] ?? 0))),
     ];
@@ -67,15 +67,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     ProjectRepository::setProducts($id, (array)($_POST['products'] ?? []));
     $oldFiles = $oldImage ? [$oldImage] : [];
 
-    /* ---- Project page: hero, intro, facts, FAQs ---- */
+    /* ---- Project page: heading image + title, facts, FAQs ---- */
     $det = ProjectRepository::details($id);
     $hero = $det['hero_image'] ?: null;
-    if ($new = p_image_upload('img_hero', PRJ_HERO_CROP, $errors, 'Project page photo')) {
+    if ($new = p_image_upload('img_hero', PRJ_HERO_CROP, $errors, 'Heading image')) {
         if ($hero) $oldFiles[] = $hero;
         $hero = $new;
     } elseif (!empty($_POST['remove']['hero']) && $hero) {
         $oldFiles[] = $hero;
         $hero = null;
+    }
+    // Facts box: the five fixed fields, stored as "Label | value" lines (Scope: one item per line → bullet list)
+    $factLines = [];
+    foreach (PRJ_FACTS as $key => $label) {
+        $raw = str_replace(["\r\n", '|'], ["\n", '/'], (string)($_POST['fact'][$key] ?? ''));
+        $items = array_values(array_filter(
+            array_map(static fn($v) => mb_substr(trim(str_replace(';', ',', $v)), 0, 200), explode("\n", $raw)),
+            static fn($v) => $v !== ''
+        ));
+        if ($items) $factLines[] = $label . ' | ' . ($key === 'scope' ? implode('; ', $items) : implode(' ', $items));
     }
     $faqs = [];
     foreach ((array)($_POST['faqs'] ?? []) as $f) {
@@ -84,36 +94,35 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($q !== '') $faqs[] = ['q' => $q, 'a' => $a];
     }
     Database::run(
-        'INSERT INTO project_details (project_id, hero_image, hero_title, hero_text, intro, facts, faqs, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
-         ON DUPLICATE KEY UPDATE hero_image = VALUES(hero_image), hero_title = VALUES(hero_title), hero_text = VALUES(hero_text),
-                                 intro = VALUES(intro), facts = VALUES(facts), faqs = VALUES(faqs), updated_at = NOW()',
-        [$id, $hero, p_str('hero_title', 255) ?: null, p_str('hero_text', 1000) ?: null, p_str('intro', 2000) ?: null,
-         p_str('facts', 4000) ?: null, $faqs ? json_encode($faqs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null]
+        'INSERT INTO project_details (project_id, hero_image, hero_title, hero_text, intro, facts, faqs, updated_at) VALUES (?, ?, ?, NULL, NULL, ?, ?, NOW())
+         ON DUPLICATE KEY UPDATE hero_image = VALUES(hero_image), hero_title = VALUES(hero_title), hero_text = NULL,
+                                 intro = NULL, facts = VALUES(facts), faqs = VALUES(faqs), updated_at = NOW()',
+        [$id, $hero, p_str('hero_title', 255) ?: null, $factLines ? implode("\n", $factLines) : null,
+         $faqs ? json_encode($faqs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null]
     );
 
-    /* ---- Project page gallery: order, alt text, replace, delete, add ---- */
-    $existing = array_column(ProjectRepository::images($id), 'path', 'id');
-    $order = 0;
-    foreach ((array)($_POST['gallery'] ?? []) as $gid => $g) {
-        $gid = (int)$gid;
-        if (!isset($existing[$gid])) continue;
-        if (!empty($g['delete'])) {
-            Database::run('DELETE FROM project_images WHERE id = ? AND project_id = ?', [$gid, $id]);
-            $oldFiles[] = $existing[$gid];
-            continue;
+    /* ---- The 3 photos under the heading image (fixed slots 1–3) ---- */
+    $current = ProjectRepository::images($id);
+    foreach ([1, 2, 3] as $n) {
+        $row = $current[$n - 1] ?? null;
+        $alt = mb_substr(trim((string)($_POST['photo_alt'][$n] ?? '')), 0, 250);
+        if ($new = p_image_upload('photo_' . $n, PRJ_PHOTO_CROP, $errors, 'Photo ' . $n)) {
+            if ($row) {
+                $oldFiles[] = $row['path'];
+                Database::run('UPDATE project_images SET path = ?, alt = ?, sort_order = ? WHERE id = ?', [$new, $alt, $n, $row['id']]);
+            } else {
+                Database::run('INSERT INTO project_images (project_id, path, alt, sort_order) VALUES (?, ?, ?, ?)', [$id, $new, $alt, $n]);
+            }
+        } elseif ($row && !empty($_POST['remove']['photo'][$n])) {
+            $oldFiles[] = $row['path'];
+            Database::run('DELETE FROM project_images WHERE id = ?', [$row['id']]);
+        } elseif ($row) {
+            Database::run('UPDATE project_images SET alt = ?, sort_order = ? WHERE id = ?', [$alt, $n, $row['id']]);
         }
-        $path = $existing[$gid];
-        if ($new = p_image_upload('gallery_replace_' . $gid, PRJ_GALLERY_CROP, $errors, 'Gallery photo')) {
-            $oldFiles[] = $path;
-            $path = $new;
-        }
-        Database::run('UPDATE project_images SET path = ?, alt = ?, sort_order = ? WHERE id = ? AND project_id = ?',
-            [$path, mb_substr(trim((string)($g['alt'] ?? '')), 0, 250), ++$order, $gid, $id]);
     }
-    foreach ($_FILES as $field => $file) {
-        if (str_starts_with((string)$field, 'gallery_new_') && ($path = p_image_upload((string)$field, PRJ_GALLERY_CROP, $errors, 'New gallery photo'))) {
-            Database::run('INSERT INTO project_images (project_id, path, alt, sort_order) VALUES (?, ?, ?, ?)', [$id, $path, '', ++$order]);
-        }
+    foreach (array_slice($current, 3) as $extra) { // older galleries could hold more than 3 photos
+        Database::run('DELETE FROM project_images WHERE id = ?', [$extra['id']]);
+        $oldFiles[] = $extra['path'];
     }
     foreach ($oldFiles as $old) Uploader::deleteIfUnused($old);
     if ($errors) p_done($errors, 'Project “' . $name . '” saved – see the messages above.', 'edit.php?id=' . $id);
@@ -128,6 +137,15 @@ $catOptions = array_column(ProjectRepository::categories(), 'name', 'id');
 $det = $id ? ProjectRepository::details($id) : ProjectRepository::details(0);
 $gallery = $id ? ProjectRepository::images($id) : [];
 $faqRows = ProjectRepository::faqs((string)$det['faqs']);
+// Description: older plain-text descriptions become paragraphs in the editor
+$summary = (string)($p['summary'] ?? '');
+$descValue = ($summary !== '' && !preg_match('/<(p|br|ul|ol|h3|h4|strong|em)\b/i', $summary)) ? paragraphs($summary) : $summary;
+// Facts: the five fixed fields (Scope items one per line)
+$factsVal = array_fill_keys(array_keys(PRJ_FACTS), '');
+foreach (ProjectRepository::parseFacts((string)$det['facts']) as [$label, $values]) {
+    $key = array_search(mb_strtolower($label), array_map('mb_strtolower', PRJ_FACTS), true);
+    if ($key !== false) $factsVal[$key] = implode($key === 'scope' ? "\n" : ' ', $values);
+}
 
 admin_header($id ? $p['name'] : 'Add New Project', $id ? 'prj:all' : 'prj:new');
 prj_nav($id ? 'prj:all' : 'prj:new');
@@ -186,50 +204,45 @@ prj_nav($id ? 'prj:all' : 'prj:new');
             <h2 class="adm-group-title">Project page <span class="muted small">– opened from the card (“View Project”)</span></h2>
 
             <section class="adm-card">
-                <h2>Top of the page</h2>
-                <div class="field"><label for="img_hero">Wide photo</label>
-                    <?= AdminForm::imageInput('img_hero', 'img_hero', PRJ_HERO_CROP, (string)$det['hero_image'], 'remove[hero]', 'Project page photo') ?>
-                    <p class="help">Full-width photo behind the title (the header sits on top of it). Leave empty to use the card photo.</p><?= AdminForm::imageHelp(PRJ_HERO_CROP) ?></div>
-                <div class="field"><label for="f_hero_title">Title (H1)</label>
+                <h2>1. Heading</h2>
+                <div class="field"><label for="img_hero">Heading image</label>
+                    <?= AdminForm::imageInput('img_hero', 'img_hero', PRJ_HERO_CROP, (string)$det['hero_image'], 'remove[hero]', 'Heading image') ?>
+                    <p class="help">Wide photo at the top of the page (the header sits on it). Also shown as the large photo above the 3 photos further down. Leave empty to use the card photo.</p><?= AdminForm::imageHelp(PRJ_HERO_CROP) ?></div>
+                <div class="field"><label for="f_hero_title">Heading title</label>
                     <?= p_textarea('hero_title', $det['hero_title'], 2, ['max' => 255]) ?>
                     <p class="help">Press Enter for a second line. Leave empty to use the project name.</p></div>
-                <?= p_field('Text under the title', p_textarea('hero_text', $det['hero_text'], 2, ['max' => 1000]), 'One or two short sentences.', 'f_hero_text') ?>
             </section>
 
             <section class="adm-card">
-                <h2>About the project</h2>
-                <?= p_field('Introduction (shown in bold)', p_textarea('intro', $det['intro'], 3, ['max' => 2000]), 'The first, darker paragraph.', 'f_intro') ?>
-                <?= p_field('Description', p_textarea('summary', $p['summary'], 7, ['max' => 5000]), 'Leave a blank line between paragraphs.', 'f_summary') ?>
-                <div class="field"><label for="f_facts">Project facts (box on the right)</label>
-                    <?= p_textarea('facts', $det['facts'], 6, ['max' => 4000]) ?>
-                    <p class="help">One fact per line:  <strong>Label | value</strong>  e.g.  <em>Location | Melbourne, VIC</em>. Separate several values with ; to show a bullet list, e.g.  <em>Scope | Space planning; Furniture; Installation</em></p></div>
+                <h2>2. Description</h2>
+                <div class="field"><label for="f_summary" class="sr-only">Description</label>
+                    <?= p_textarea('summary', $descValue, 10, ['rich' => true]) ?>
+                    <p class="help">Copy and paste straight from Word – paragraphs, <strong>bold</strong>, <em>italic</em>, lists and headings are kept; fonts and colours are removed so it matches the website. The first paragraph is shown a little darker.</p></div>
             </section>
 
             <section class="adm-card">
-                <h2>Photo gallery <span class="muted">(<?= count($gallery) ?>)</span></h2>
-                <p class="help adm-card__intro">Shown as one wide photo, then three squares – repeating. Crop photos 1, 5, 9 … as <strong>Wide</strong> and the others as <strong>Square</strong>. Drag ⋮⋮ to reorder.</p>
-                <ul class="adm-gallery" data-sortable="grid">
-                    <?php foreach ($gallery as $g): ?>
-                    <li class="adm-gallery__item" data-sortable-item>
-                        <button type="button" class="adm-handle" data-drag-handle title="Drag to reorder" aria-label="Move photo">⋮⋮</button>
-                        <input type="hidden" name="gallery[<?= (int)$g['id'] ?>][keep]" value="1">
-                        <?= AdminForm::imageInput('gallery_replace_' . (int)$g['id'], 'grep_' . (int)$g['id'], PRJ_GALLERY_CROP, $g['path'], null, 'Gallery photo') ?>
-                        <input type="text" name="gallery[<?= (int)$g['id'] ?>][alt]" value="<?= e((string)$g['alt']) ?>" placeholder="Image description (alt text)" aria-label="Image description">
-                        <label class="check check--danger"><input type="checkbox" name="gallery[<?= (int)$g['id'] ?>][delete]" value="1"> Delete</label>
-                    </li>
-                    <?php endforeach; ?>
-                </ul>
-                <div data-repeater>
-                    <ul class="adm-gallery adm-gallery--new" data-repeater-list></ul>
-                    <template data-repeater-template>
-                        <li class="adm-gallery__item is-new" data-repeater-row>
-                            <?= AdminForm::imageInput('gallery_new___KEY__', 'gnew___KEY__', PRJ_GALLERY_CROP, '', null, 'Gallery photo') ?>
-                            <button type="button" class="adm-link" data-repeater-remove>Remove</button>
-                        </li>
-                    </template>
-                    <button type="button" class="adm-btn adm-btn--sm adm-btn--ghost" data-repeater-add data-repeater-pick>+ Add photo</button>
+                <h2>3. Project facts <span class="muted small">(box beside the description)</span></h2>
+                <div class="adm-grid-2">
+                    <?= p_field('Client', p_input('fact[client]', $factsVal['client'], ['id' => 'f_fact_client', 'max' => 200]), '', 'f_fact_client') ?>
+                    <?= p_field('Location', p_input('fact[location]', $factsVal['location'], ['id' => 'f_fact_location', 'max' => 200, 'placeholder' => (string)($p['location'] ?? '')]), '', 'f_fact_location') ?>
+                    <?= p_field('Sector', p_input('fact[sector]', $factsVal['sector'], ['id' => 'f_fact_sector', 'max' => 200, 'placeholder' => (string)($catOptions[$p['category_id'] ?? 0] ?? 'e.g. Workplace')]), '', 'f_fact_sector') ?>
+                    <?= p_field('Completed', p_input('fact[completed]', $factsVal['completed'], ['id' => 'f_fact_completed', 'max' => 200, 'placeholder' => 'e.g. 2025']), '', 'f_fact_completed') ?>
                 </div>
-                <?= AdminForm::imageHelp(PRJ_GALLERY_CROP) ?>
+                <?= p_field('Scope', p_textarea('fact[scope]', $factsVal['scope'], 4, ['id' => 'f_fact_scope', 'max' => 2000]), 'One item per line – shown as a bullet list (e.g. Space planning, Furniture specification, Installation). Empty facts are not shown.', 'f_fact_scope') ?>
+            </section>
+
+            <section class="adm-card">
+                <h2>4. Photos <span class="muted small">(the row of 3)</span></h2>
+                <div class="adm-photo-slots">
+                    <?php foreach ([1, 2, 3] as $n): $ph = $gallery[$n - 1] ?? null; ?>
+                    <div class="adm-photo-slot">
+                        <label for="photo_<?= $n ?>">Photo <?= $n ?></label>
+                        <?= AdminForm::imageInput('photo_' . $n, 'photo_' . $n, PRJ_PHOTO_CROP, (string)($ph['path'] ?? ''), 'remove[photo][' . $n . ']', 'Photo ' . $n) ?>
+                        <input type="text" name="photo_alt[<?= $n ?>]" value="<?= e((string)($ph['alt'] ?? '')) ?>" maxlength="250" placeholder="Image description (alt text)" aria-label="Photo <?= $n ?> description">
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <?= AdminForm::imageHelp(PRJ_PHOTO_CROP) ?>
             </section>
 
             <section class="adm-card">
