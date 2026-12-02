@@ -80,8 +80,16 @@ $megaTrees = static function (): array {
                 $path = (string)preg_replace('#/\.(?=/|$)#', '', '/' . trim($path, '/'));   // "./" = this folder
                 return trim((string)preg_replace('#/index\.php$#i', '', $path), '/');
             };
+            $isHomeLink = static fn($it) => $homePath((string)($it['data']['url'] ?? '')) === $basePath;
             if ($homePath((string)($_SERVER['REQUEST_URI'] ?? '/')) === $basePath) {
-                $navItems = array_values(array_filter($navItems, static fn($it) => $homePath((string)($it['data']['url'] ?? '')) !== $basePath));
+                $navItems = array_values(array_filter($navItems, static fn($it) => !$isHomeLink($it)));   // homepage: no "Home"
+            } else {
+                // Inner pages: "Home" is always the first menu item (the menu's own one, or added automatically)
+                $homeItems = array_values(array_filter($navItems, $isHomeLink));
+                $navItems = array_merge(
+                    $homeItems ? [$homeItems[0]] : [['data' => ['label' => 'Home', 'url' => url(''), 'submenu' => '']]],
+                    array_values(array_filter($navItems, static fn($it) => !$isHomeLink($it)))
+                );
             } ?>
             <?php if ($navItems): ?>
             <nav class="main-nav" id="main-nav" aria-label="Main">
